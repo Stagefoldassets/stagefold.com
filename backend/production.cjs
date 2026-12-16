@@ -5,77 +5,77 @@ const {Readable}=require('node:stream');
 const {pipeline}=require('node:stream/promises');
 const ACCOUNT='acct_1UnC0ACHLflCsYNH';
 const FLORAL_ARCHIVE_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA79g","filename":"Stagefold_Floral_Collection_Catalog.jpg","size":4170157});
-const FLORAL_ARCHIVE_LISTING=Object.freeze({"id":"floral-archive","name":"The Floral Archive","era":"Mixed historical styles","category":"Wallpaper","material":"Pattern","price":29.99,"image":"/preview/floral-archive.jpg","desc":"24 small-scale floral wallpaper designs, from subdued botanical patterns to colorful chintz. Introductory price $29.99 USD; regular price $39.99. Includes 24 × 120 inch panels, upscaled 300-DPI PNGs (7,200 × 36,000 px), simplified scalable vector SVGs, raster-backed SVGs, original artwork and horizontal repeat previews. Delivered in 12 ZIP volumes (approximately 1.06 GB total). Print proof recommended for close-view applications.","kind":"collection","members":[],"active":true});
+const FLORAL_ARCHIVE_LISTING=Object.freeze({"id":"floral-archive","name":"The Floral Archive","era":"Mixed historical styles","category":"Wallpaper","material":"Pattern","price":9,"image":"/preview/floral-archive.jpg","desc":"24 small-scale floral wallpaper designs, from subdued botanical patterns to colorful chintz. Price $9.00 USD. Includes 24 × 120 inch panels, upscaled 300-DPI PNGs (7,200 × 36,000 px), simplified scalable vector SVGs, raster-backed SVGs, original artwork and horizontal repeat previews. Delivered in 12 ZIP volumes (approximately 1.06 GB total). Print proof recommended for close-view applications.","kind":"collection","members":[],"active":true});
 const PRODUCTS=Object.freeze({
   "floral-archive": {
-  "id": "floral-archive",
-  "name": "The Floral Archive — 24 Decorative Wallpaper Designs",
-  "price": "price_1UnEv3CHLflCsYNHJHYd1lBa",
-  "amount": 2999,
-  "currency": "usd",
-  "files": [
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA79w",
-      "filename": "Stagefold_Floral_Wallpapers_01-02.zip",
-      "size": 83722811
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7-A",
-      "filename": "Stagefold_Floral_Wallpapers_03-04.zip",
-      "size": 83659679
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7-Q",
-      "filename": "Stagefold_Floral_Wallpapers_05-06.zip",
-      "size": 89012430
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7-g",
-      "filename": "Stagefold_Floral_Wallpapers_07-08.zip",
-      "size": 90845740
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA8AQ",
-      "filename": "Stagefold_Floral_Wallpapers_09-10.zip",
-      "size": 88878999
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7-w",
-      "filename": "Stagefold_Floral_Wallpapers_11-12.zip",
-      "size": 86675202
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7_A",
-      "filename": "Stagefold_Floral_Wallpapers_13-14.zip",
-      "size": 86863818
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7_Q",
-      "filename": "Stagefold_Floral_Wallpapers_15-16.zip",
-      "size": 85363219
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA8Ag",
-      "filename": "Stagefold_Floral_Wallpapers_17-18.zip",
-      "size": 91472503
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7_g",
-      "filename": "Stagefold_Floral_Wallpapers_19-20.zip",
-      "size": 88237030
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA7_w",
-      "filename": "Stagefold_Floral_Wallpapers_21-22.zip",
-      "size": 89337394
-    },
-    {
-      "file": "id:PVbe0j3d8MEAAAAAAAA8AA",
-      "filename": "Stagefold_Floral_Wallpapers_23-24.zip",
-      "size": 89836609
-    }
-  ]
-},
+    "id": "floral-archive",
+    "name": "The Floral Archive — 24 Decorative Wallpaper Designs",
+    "price": "price_1UnNLBCHLflCsYNHUGmskKa3",
+    "amount": 900,
+    "currency": "usd",
+    "files": [
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA79w",
+        "filename": "Stagefold_Floral_Wallpapers_01-02.zip",
+        "size": 83722811
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7-A",
+        "filename": "Stagefold_Floral_Wallpapers_03-04.zip",
+        "size": 83659679
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7-Q",
+        "filename": "Stagefold_Floral_Wallpapers_05-06.zip",
+        "size": 89012430
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7-g",
+        "filename": "Stagefold_Floral_Wallpapers_07-08.zip",
+        "size": 90845740
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA8AQ",
+        "filename": "Stagefold_Floral_Wallpapers_09-10.zip",
+        "size": 88878999
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7-w",
+        "filename": "Stagefold_Floral_Wallpapers_11-12.zip",
+        "size": 86675202
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7_A",
+        "filename": "Stagefold_Floral_Wallpapers_13-14.zip",
+        "size": 86863818
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7_Q",
+        "filename": "Stagefold_Floral_Wallpapers_15-16.zip",
+        "size": 85363219
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA8Ag",
+        "filename": "Stagefold_Floral_Wallpapers_17-18.zip",
+        "size": 91472503
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7_g",
+        "filename": "Stagefold_Floral_Wallpapers_19-20.zip",
+        "size": 88237030
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA7_w",
+        "filename": "Stagefold_Floral_Wallpapers_21-22.zip",
+        "size": 89337394
+      },
+      {
+        "file": "id:PVbe0j3d8MEAAAAAAAA8AA",
+        "filename": "Stagefold_Floral_Wallpapers_23-24.zip",
+        "size": 89836609
+      }
+    ]
+  },
   "deco-wallpaper": {
     "id": "deco-wallpaper",
     "name": "Art Deco Wallpaper",
@@ -93,8 +93,8 @@ const PRODUCTS=Object.freeze({
   "london": {
     "id": "london",
     "name": "Historic London Storefronts",
-    "price": "price_1UnEP6CHLflCsYNHvsGL9kAs",
-    "amount": 2200,
+    "price": "price_1UnNLDCHLflCsYNHPDkJnktj",
+    "amount": 900,
     "currency": "usd",
     "files": [
       {
@@ -107,8 +107,8 @@ const PRODUCTS=Object.freeze({
   "gold": {
     "id": "gold",
     "name": "Gold Acanthus Ornaments",
-    "price": "price_1UnEPHCHLflCsYNHw2Xelwv6",
-    "amount": 1500,
+    "price": "price_1UnNLECHLflCsYNHyo7r3FKv",
+    "amount": 900,
     "currency": "usd",
     "files": [
       {
@@ -140,8 +140,8 @@ const PRODUCTS=Object.freeze({
   "railings": {
     "id": "railings",
     "name": "Art Deco Railings",
-    "price": "price_1UnEPKCHLflCsYNH9ORy5rRT",
-    "amount": 1800,
+    "price": "price_1UnNLGCHLflCsYNHhEbY23Fy",
+    "amount": 900,
     "currency": "usd",
     "files": [
       {
@@ -182,8 +182,8 @@ const PRODUCTS=Object.freeze({
   "victorian": {
     "id": "victorian",
     "name": "Victorian Ornament Patterns",
-    "price": "price_1UnEPPCHLflCsYNHXOdUT4Nv",
-    "amount": 1000,
+    "price": "price_1UnNLICHLflCsYNHkFbgEc0b",
+    "amount": 900,
     "currency": "usd",
     "files": [
       {
@@ -408,6 +408,7 @@ const PRODUCTS=Object.freeze({
     ]
   }
 });
+const LEGACY_PRICES=Object.freeze({"floral-archive":{"price":"price_1UnEv3CHLflCsYNHJHYd1lBa","amount":2999},"london":{"price":"price_1UnEP6CHLflCsYNHvsGL9kAs","amount":2200},"gold":{"price":"price_1UnEPHCHLflCsYNHw2Xelwv6","amount":1500},"railings":{"price":"price_1UnEPKCHLflCsYNH9ORy5rRT","amount":1800},"victorian":{"price":"price_1UnEPPCHLflCsYNHXOdUT4Nv","amount":1000}});
 const uniqueFiles=items=>[...new Map(items.flatMap(p=>p.files).map(f=>[f.file,f])).values()];
 const itemsFor=ids=>Array.isArray(ids)&&ids.length>0&&ids.length<=Object.keys(PRODUCTS).length&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&Object.hasOwn(PRODUCTS,id))?ids.map(id=>PRODUCTS[id]):null;
 const total=items=>items.reduce((n,p)=>n+p.amount,0);
@@ -441,8 +442,8 @@ async function dropboxToken(){const r=await upstream('Dropbox token','https://ap
 async function checkFile(f,token){token=token||await dropboxToken();const r=await upstream('Dropbox metadata','https://api.dropboxapi.com/2/files/get_metadata',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({path:f.file}),timeoutMs:12000});const d=await r.json();if(!r.ok)throw Error('Dropbox metadata failed HTTP '+r.status);if(d['.tag']!=='file'||d.id!==f.file||d.size!==f.size||d.name!==f.filename)throw Error('Delivery file mismatch');return token}
 async function checkFiles(files){const token=await dropboxToken();await Promise.all(files.map(f=>checkFile(f,token)));return token}
 async function preflight(items,call=stripe,storage=checkFiles){const [a,prices]=await Promise.all([call('GET','account'),Promise.all(items.map(p=>call('GET','prices/'+p.price))),storage(uniqueFiles(items))]);if(a.id!==ACCOUNT||a.charges_enabled!==true||prices.some((p,i)=>p.id!==items[i].price||p.active!==true||p.livemode!==true||p.type!=='one_time'||p.unit_amount!==items[i].amount||p.currency!=='usd'))throw Error('Stripe configuration mismatch');return true}
-function sessionItems(s,browser,recovered=false){const items=itemsFor(s?.metadata?.items?.split(','));return (browser||recovered)&&items&&validSession(s.id)&&s.livemode===true&&s.mode==='payment'&&s.metadata?.store==='stagefold-production-v2'&&(recovered||s.metadata?.browser===hash(browser))&&s.amount_total===total(items)&&s.currency==='usd'?items:null}
-function paid(s,lines,browser,recovered=false){const items=sessionItems(s,browser,recovered);if(!items||s.status!=='complete'||!Number.isInteger(s.created)||s.created>Math.floor(Date.now()/1000)+60||Date.now()/1000-s.created>maxAge)return null;
+function sessionItems(s,browser,recovered=false,lines=null){let items=itemsFor(s?.metadata?.items?.split(','));if(items&&lines?.has_more===false&&Array.isArray(lines.data))items=items.map(p=>{const old=LEGACY_PRICES[p.id];return old&&lines.data.some(l=>l.price?.id===old.price&&l.quantity===1&&l.amount_total===old.amount)?{...p,...old}:p});return (browser||recovered)&&items&&validSession(s.id)&&s.livemode===true&&s.mode==='payment'&&s.metadata?.store==='stagefold-production-v2'&&(recovered||s.metadata?.browser===hash(browser))&&s.amount_total===total(items)&&s.currency==='usd'?items:null}
+function paid(s,lines,browser,recovered=false){const items=sessionItems(s,browser,recovered,lines);if(!items||s.status!=='complete'||!Number.isInteger(s.created)||s.created>Math.floor(Date.now()/1000)+60||Date.now()/1000-s.created>maxAge)return null;
 const amount=total(items),pi=s.payment_intent,c=pi?.latest_charge;
 if(amount===0?s.payment_status!=='no_payment_required':!(s.payment_status==='paid'&&pi?.status==='succeeded'&&pi.amount_received===amount&&pi.currency==='usd'&&c?.paid===true&&c.refunded===false&&c.amount_refunded===0&&c.disputed===false))return null;
 if(lines?.has_more!==false||lines.data?.length!==items.length||!items.every(p=>lines.data.filter(l=>l.price?.id===p.price&&l.quantity===1&&l.amount_total===p.amount).length===1))return null;return items}
@@ -596,7 +597,7 @@ function analyticsBrowser(){
 }
 const analyticsNotice='<p style="font:12px/1.5 Arial,sans-serif;text-align:center;padding:12px 24px;color:inherit">Stagefold uses first-party analytics for page views and visits with approximate city, state and country; analytics cookies expire after 30 days or 30 minutes of inactivity for visits. No raw IP addresses are included in analytics records. <button id="sf-analytics-toggle" type="button" style="font:inherit;text-decoration:underline;background:transparent;color:inherit;border:0;cursor:pointer">Opt out of analytics</button> · IP geolocation by <a href="https://db-ip.com" rel="noreferrer">DB-IP</a>.</p>';
 
-function storefront(){const raw=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace("[['deco-wallpaper','Art Deco surfaces'],['london','Historic architecture'],['gold','Gilded ornament']]","[['london','Historic architecture'],['gold','Gilded ornament']]").replace("grid-template-rows:210px 210px;gap:12px","grid-template-rows:432px;gap:12px").replace(".art:first-child{grid-row:span 2}",".art:first-child{grid-row:span 1}").replace("grid-template-rows:140px 140px;transform:none","grid-template-rows:260px;transform:none").replace("grid-template-rows:110px 110px","grid-template-rows:200px").replace('const SEED=[','const SEED=['+JSON.stringify(FLORAL_ARCHIVE_LISTING)+',').replace("<p>${esc(p.desc)}</p>${members.length?",()=>"${p.id==='floral-archive'?\"<ul style=\\\"padding-left:1.25em;margin:1em 0;line-height:1.55\\\"><li style=\\\"margin-bottom:.45em\\\">24 small-scale floral wallpaper designs, ranging from subdued botanical patterns to colorful chintz</li><li style=\\\"margin-bottom:.45em\\\">Panel size: 24 × 120 inches</li><li style=\\\"margin-bottom:.45em\\\">Upscaled 300-DPI PNGs (7,200 × 36,000 px)</li><li style=\\\"margin-bottom:.45em\\\">Simplified scalable vector SVGs and raster-backed SVGs</li><li style=\\\"margin-bottom:.45em\\\">Original artwork and horizontal repeat previews</li><li style=\\\"margin-bottom:.45em\\\">12 ZIP volumes (approximately 1.06 GB total)</li><li style=\\\"margin-bottom:.45em\\\">Introductory price: $29.99 USD (regular price: $39.99)</li><li style=\\\"margin-bottom:.45em\\\">Print proof recommended for close-view applications</li></ul>\":'<p>'+esc(p.desc)+'</p>'}${members.length?").replace('const image=p=>',"const image=p=>p?.id==='floral-archive'?'/preview/floral-archive.jpg':").replace("${live?'Continue to checkout':'Checkout coming soon'} ↗",'Checkout').replace("${live?'Taxes may apply at checkout.':'Preview only. No payments or downloads are available yet.'}",'USD · digital downloads after verified checkout.');const script='<script>catalog=SEED.map(p=>["frame","crest","floral","wallpaper-bundle","textures","deco-wallpaper","deco-bundle","lamps","victorian-bundle","deco","georgian","ornament"].includes(p.id)?{...p,active:false}:p);bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';return raw.replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>('+analyticsBrowser.toString()+')();for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>')}
+function storefront(){const raw=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace("[['deco-wallpaper','Art Deco surfaces'],['london','Historic architecture'],['gold','Gilded ornament']]","[['london','Historic architecture'],['gold','Gilded ornament']]").replace("grid-template-rows:210px 210px;gap:12px","grid-template-rows:432px;gap:12px").replace(".art:first-child{grid-row:span 2}",".art:first-child{grid-row:span 1}").replace("grid-template-rows:140px 140px;transform:none","grid-template-rows:260px;transform:none").replace("grid-template-rows:110px 110px","grid-template-rows:200px").replace('const SEED=[','const SEED=['+JSON.stringify(FLORAL_ARCHIVE_LISTING)+',').replace("<p>${esc(p.desc)}</p>${members.length?",()=>"${p.id==='floral-archive'?\"<ul style=\\\"padding-left:1.25em;margin:1em 0;line-height:1.55\\\"><li style=\\\"margin-bottom:.45em\\\">24 small-scale floral wallpaper designs, ranging from subdued botanical patterns to colorful chintz</li><li style=\\\"margin-bottom:.45em\\\">Panel size: 24 × 120 inches</li><li style=\\\"margin-bottom:.45em\\\">Upscaled 300-DPI PNGs (7,200 × 36,000 px)</li><li style=\\\"margin-bottom:.45em\\\">Simplified scalable vector SVGs and raster-backed SVGs</li><li style=\\\"margin-bottom:.45em\\\">Original artwork and horizontal repeat previews</li><li style=\\\"margin-bottom:.45em\\\">12 ZIP volumes (approximately 1.06 GB total)</li><li style=\\\"margin-bottom:.45em\\\">Price: $9.00 USD</li><li style=\\\"margin-bottom:.45em\\\">Print proof recommended for close-view applications</li></ul>\":'<p>'+esc(p.desc)+'</p>'}${members.length?").replace('const image=p=>',"const image=p=>p?.id==='floral-archive'?'/preview/floral-archive.jpg':").replace("${live?'Continue to checkout':'Checkout coming soon'} ↗",'Checkout').replace("${live?'Taxes may apply at checkout.':'Preview only. No payments or downloads are available yet.'}",'USD · digital downloads after verified checkout.');const script='<script>catalog=SEED.map(p=>["frame","crest","floral","wallpaper-bundle","textures","deco-wallpaper","deco-bundle","lamps","victorian-bundle","deco","georgian","ornament"].includes(p.id)?{...p,active:false}:["floral-archive","london","gold","railings","victorian"].includes(p.id)?{...p,price:9}:p);bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';return raw.replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>('+analyticsBrowser.toString()+')();for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>')}
 function makeServer(deps={}){const call=deps.stripe||stripe,storage=deps.checkFiles||checkFiles,download=deps.openFile||openFile,isEnabled=deps.enabled||enabled,isConfigured=deps.configured||configured;
 return http.createServer(async(req,res)=>{let stage='request';try{const u=new URL(req.url,'http://localhost'),browser=cookie(req);
 if(req.method==='GET'&&u.pathname==='/preview/floral-archive.jpg'){
@@ -654,7 +655,7 @@ res.writeHead(200,{...headers,'Content-Type':f.filename.endsWith('.png')?'image/
 return json(res,404,{error:'Not found.'})
  }catch(e){const reason=/^(Stripe request failed: [0-9]{3}|Dropbox (token exchange|metadata|download) failed HTTP [0-9]{3}|Delivery file mismatch|Wrong delivery file|[A-Za-z ]+ transport failure)$/.test(e.message)?e.message:(e.name==='SyntaxError'?'invalid upstream response':'unexpected error');console.error('Stagefold request failed at '+stage+': '+reason);event('request_failure',{stage,reason});if(res.headersSent){res.destroy();return}if(stage.startsWith('paid download'))return page(res,502,'<h1>Download temporarily unavailable</h1><p>Your existing order can be retried without making another payment. Go back to your order page and select the download again.</p>');return json(res,502,{error:'Checkout or delivery is temporarily unavailable.'})}})}
 async function selfTest(){const assert=require('node:assert/strict'),browser='a'.repeat(64),id='cs_live_mock123',items=itemsFor(['floral','metal-bundle']),amount=total(items),s={id,created:Math.floor(Date.now()/1000),livemode:true,mode:'payment',metadata:{store:'stagefold-production-v2',browser:hash(browser),items:items.map(p=>p.id).join(',')},status:'complete',payment_status:'paid',amount_total:amount,currency:'usd',payment_intent:{status:'succeeded',amount_received:amount,currency:'usd',latest_charge:{paid:true,refunded:false,amount_refunded:0,disputed:false}}},lines={has_more:false,data:items.map(p=>({price:{id:p.price},quantity:1,amount_total:p.amount}))};
-const exp=Math.floor(Date.now()/1000)+3600,token=signRecovery(id,exp);assert.equal(recoveryId(token),id);assert.equal(recoveryId(token.slice(0,-1)+(token.endsWith('a')?'b':'a')),null);assert.equal(recoveryId(signRecovery(id,exp-7200)),null);const raw=Buffer.from('{"test":true}'),ts=Math.floor(Date.now()/1000),sig=crypto.createHmac('sha256','test-secret').update(ts+'.').update(raw).digest('hex');assert(webhookValid(raw,'t='+ts+',v1='+sig,'test-secret'));assert(!webhookValid(Buffer.from('changed'),'t='+ts+',v1='+sig,'test-secret'));assert.equal(Object.keys(PRODUCTS).length,20);assert.equal(uniqueFiles(Object.values(PRODUCTS)).length,28);assert.equal(PRODUCTS['floral-archive'].files.length,12);assert.equal(PRODUCTS['floral-archive'].amount,2999);assert.equal(FLORAL_ARCHIVE_LISTING.price*100,2999);assert(storefront().includes('The Floral Archive'));assert(!storefront().includes("[['deco-wallpaper','Art Deco surfaces'],['london','Historic architecture'],['gold','Gilded ornament']]"));assert(storefront().includes("[['london','Historic architecture'],['gold','Gilded ornament']]"));assert(storefront().includes('Click to enlarge preview'));assert(storefront().includes('sf-viewer'));assert(storefront().includes("${p.id==='floral-archive'?\"<ul style=\\\"padding-left:1.25em;margin:1em 0;line-height:1.55\\\"><li style=\\\"margin-bottom:.45em\\\">24 small-scale floral wallpaper designs, ranging from subdued botanical patterns to colorful chintz</li><li style=\\\"margin-bottom:.45em\\\">Panel size: 24 × 120 inches</li><li style=\\\"margin-bottom:.45em\\\">Upscaled 300-DPI PNGs (7,200 × 36,000 px)</li><li style=\\\"margin-bottom:.45em\\\">Simplified scalable vector SVGs and raster-backed SVGs</li><li style=\\\"margin-bottom:.45em\\\">Original artwork and horizontal repeat previews</li><li style=\\\"margin-bottom:.45em\\\">12 ZIP volumes (approximately 1.06 GB total)</li><li style=\\\"margin-bottom:.45em\\\">Introductory price: $29.99 USD (regular price: $39.99)</li><li style=\\\"margin-bottom:.45em\\\">Print proof recommended for close-view applications</li></ul>\":'<p>'+esc(p.desc)+'</p>'}${members.length?"));assert.equal(uniqueFiles(items).length,6);assert(paid(s,lines,browser));assert(!paid(s,lines,'b'.repeat(64)));assert(!paid({...s,payment_status:'unpaid'},lines,browser));assert(!paid({...s,livemode:false},lines,browser));assert(!paid({...s,amount_total:1},lines,browser));assert(!paid({...s,created:s.created-maxAge-1},lines,browser));assert(!paid({...s,payment_intent:{...s.payment_intent,latest_charge:{...s.payment_intent.latest_charge,refunded:true}}},lines,browser));assert(!paid(s,{...lines,data:[{...lines.data[0],price:{id:'wrong'}},lines.data[1]]},browser));
+const exp=Math.floor(Date.now()/1000)+3600,token=signRecovery(id,exp);assert.equal(recoveryId(token),id);assert.equal(recoveryId(token.slice(0,-1)+(token.endsWith('a')?'b':'a')),null);assert.equal(recoveryId(signRecovery(id,exp-7200)),null);const raw=Buffer.from('{"test":true}'),ts=Math.floor(Date.now()/1000),sig=crypto.createHmac('sha256','test-secret').update(ts+'.').update(raw).digest('hex');assert(webhookValid(raw,'t='+ts+',v1='+sig,'test-secret'));assert(!webhookValid(Buffer.from('changed'),'t='+ts+',v1='+sig,'test-secret'));assert.equal(Object.keys(PRODUCTS).length,20);assert.equal(uniqueFiles(Object.values(PRODUCTS)).length,28);assert.equal(PRODUCTS['floral-archive'].files.length,12);assert.equal(PRODUCTS['floral-archive'].amount,900);assert.equal(FLORAL_ARCHIVE_LISTING.price*100,900);assert(storefront().includes('The Floral Archive'));assert(!storefront().includes("[['deco-wallpaper','Art Deco surfaces'],['london','Historic architecture'],['gold','Gilded ornament']]"));assert(storefront().includes("[['london','Historic architecture'],['gold','Gilded ornament']]"));assert(storefront().includes('Click to enlarge preview'));assert(storefront().includes('sf-viewer'));assert(storefront().includes("${p.id==='floral-archive'?\"<ul style=\\\"padding-left:1.25em;margin:1em 0;line-height:1.55\\\"><li style=\\\"margin-bottom:.45em\\\">24 small-scale floral wallpaper designs, ranging from subdued botanical patterns to colorful chintz</li><li style=\\\"margin-bottom:.45em\\\">Panel size: 24 × 120 inches</li><li style=\\\"margin-bottom:.45em\\\">Upscaled 300-DPI PNGs (7,200 × 36,000 px)</li><li style=\\\"margin-bottom:.45em\\\">Simplified scalable vector SVGs and raster-backed SVGs</li><li style=\\\"margin-bottom:.45em\\\">Original artwork and horizontal repeat previews</li><li style=\\\"margin-bottom:.45em\\\">12 ZIP volumes (approximately 1.06 GB total)</li><li style=\\\"margin-bottom:.45em\\\">Price: $9.00 USD</li><li style=\\\"margin-bottom:.45em\\\">Print proof recommended for close-view applications</li></ul>\":'<p>'+esc(p.desc)+'</p>'}${members.length?"));assert.equal(uniqueFiles(items).length,6);assert(paid(s,lines,browser));assert(!paid(s,lines,'b'.repeat(64)));assert(!paid({...s,payment_status:'unpaid'},lines,browser));assert(!paid({...s,livemode:false},lines,browser));assert(!paid({...s,amount_total:1},lines,browser));assert(!paid({...s,created:s.created-maxAge-1},lines,browser));assert(!paid({...s,payment_intent:{...s.payment_intent,latest_charge:{...s.payment_intent.latest_charge,refunded:true}}},lines,browser));assert(!paid(s,{...lines,data:[{...lines.data[0],price:{id:'wrong'}},lines.data[1]]},browser));
 const sample=PRODUCTS.sample;assert(paid({...s,amount_total:0,metadata:{...s.metadata,items:'sample'},payment_status:'no_payment_required',payment_intent:null},{has_more:false,data:[{price:{id:sample.price},quantity:1,amount_total:0}]},browser));
 assert(!validCart({ids:['invalid'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['frame'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['crest'],requestId:crypto.randomUUID()}));assert(itemsFor(['frame','crest']));assert(!validCart({ids:['floral','floral'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['floral'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['wallpaper-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['textures'],requestId:crypto.randomUUID()}));assert(validCart({ids:['marble'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-wallpaper','metal-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-wallpaper'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['lamps'],requestId:crypto.randomUUID()}));for(const retired of ['deco','georgian','ornament']){assert(!validCart({ids:[retired],requestId:crypto.randomUUID()}));assert(itemsFor([retired]));}assert(!validCart({ids:['victorian-bundle'],requestId:crypto.randomUUID()}));assert(itemsFor(['lamps','victorian-bundle']));assert(validCart({ids:['metal-bundle'],requestId:crypto.randomUUID()}));assert(itemsFor(['deco-wallpaper','deco-bundle']));assert(storefront().includes('["frame","crest","floral","wallpaper-bundle","textures","deco-wallpaper","deco-bundle","lamps","victorian-bundle","deco","georgian","ornament"].includes(p.id)'));assert.equal(checkoutForm(browser,items).get('line_items[1][price]'),items[1].price);
 const fake=async(m,p)=>p==='account'?{id:ACCOUNT,charges_enabled:true}:p.startsWith('prices/')?(()=>{const x=Object.values(PRODUCTS).find(x=>x.price===p.slice(7));return{id:x.price,active:true,livemode:true,type:'one_time',unit_amount:x.amount,currency:'usd'}})():p.includes('/line_items')?lines:s;
