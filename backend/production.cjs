@@ -661,31 +661,52 @@ const questions=[
  ['motivation','What made you want to visit?','Was there a particular image, project or problem that brought you here?']
 ];
 const encodeFeedback=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const optionalFields=[
+ ['name','Name','text','name',100],
+ ['email','Email address','email','email',200],
+ ['phone','Phone number','tel','tel',50],
+ ['link','Website or reference link','text','url',600],
+ ['order','Order number or order details','text','off',250]
+];
+function privateFeedback(answers,details){
+ const record={'Submitted (UTC)':new Date().toISOString()};
+ for(const [key,label] of [...optionalFields,...questions])record[label]=details[key]||answers[key]||'';
+ const key=crypto.randomBytes(32),iv=crypto.randomBytes(12);
+ const wrapped=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApbU+KtkiaxZZCCycOc/s\nxVP1IMUu6FsDrJ6a9KZWtSSK3dk6XBgCoNITrvf/ddWkSkJUzL4WIBdjj1CuGo2m\nsDFzwlb0kIgdFWbtyMbBb0SMupVRwgmdiszu8MpvvC7IGgl6vi6f8C46spMcZwTV\n8rUymhEkqhriRaE+DJHAywHvTphTfE0GtlpXdLmd9DecQ/QzPf3GGa7hX5IGfAau\nGnja78xuLEMPR1bER8OhVc3ZLrOjtXxDcwxjkFWYkInBzJs1GOqOmp8HNMza6PB3\nb/3bDUXjSWSei9PZjQ0e2Hy2uZxQdtmdXz6CPFutbAd+Q2VJbTMwfaCTXYZjA9vH\ncwIDAQAB\n-----END PUBLIC KEY-----\n",oaepHash:'sha256'},key);
+ const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+ return Buffer.concat([wrapped,iv,cipher.update(JSON.stringify(record),'utf8'),cipher.final(),cipher.getAuthTag()]).toString('base64');
+}
 function survey(res,status=200,msg='',values={}){
+ const optional=optionalFields.map(([key,label,type,auto,max])=>`<label>${label}<input type="${type}" name="${key}" maxlength="${max}" autocomplete="${auto}" value="${encodeFeedback(values[key]||'').replaceAll('"','&quot;')}"></label>`).join('');
  const fields=questions.map(([key,label,hint])=>`<label>${label}<textarea name="${key}" rows="2" maxlength="350" placeholder="${hint}">${encodeFeedback(values[key]||'')}</textarea></label>`).join('');
- page(res,status,`<style>label{display:block;font-weight:680;margin:20px 0}textarea{display:block;width:100%;resize:vertical;font:400 16px/1.45 system-ui;border:1px solid #8d9994;border-radius:8px;margin-top:6px;padding:12px;color:var(--ink)}textarea:focus{outline:3px solid #739b37}textarea::placeholder{color:#646c68}.btn{cursor:pointer}</style>
+ page(res,status,`<style>label{display:block;font-weight:680;margin:20px 0}fieldset{min-width:0;margin:30px 0 22px;padding:0 18px 6px;background:#f7f8f3;border:1px solid var(--line);border-radius:12px}legend{font-weight:750;font-size:20px;line-height:1.2}textarea,input:not([hidden]){display:block;width:100%;resize:vertical;font:400 16px/1.45 system-ui;border:1px solid #8d9994;border-radius:8px;margin-top:6px;padding:12px;color:var(--ink)}textarea:focus,input:focus{outline:3px solid #739b37}textarea::placeholder{color:#646c68}.btn{cursor:pointer}</style>
  <div class="eyebrow">Studio Supply · Visitor survey</div><h1>Help shape the shop</h1>
  <p>Answer any one question or all five. We use your suggestions to improve the shop and choose what to make next.</p>
- <p style="font-size:14px">Responses go to the shop team through private server logs and may be summarized in our internal report. Please leave out names, contact details, links and order information.</p>
+ <p style="font-size:14px">Responses go to the shop team through private server logs and may be summarized in our internal report.</p>
  ${msg?'<p role="alert" style="color:#993322;font-weight:bold">'+msg+'</p>':''}
- <form method="post" action="/feedback" autocomplete="off"><input hidden name="website" tabindex="-1">${fields}<button class="btn" type="submit">Send feedback</button></form>`, 'Visitor feedback');
+ <form method="post" action="/feedback" autocomplete="off"><input hidden name="website" tabindex="-1">${fields}<fieldset><legend>More details (optional)</legend><p>Want us to follow up? Leave your email or phone number. You can also share a reference link or tell us which order you’re writing about.</p><p style="font-size:14px">These details are encrypted and kept out of our reports. For order questions, a reference number is enough. Never enter payment details or passwords.</p>${optional}</fieldset><button class="btn" type="submit">Send feedback</button></form>`, 'Visitor feedback');
 }
 const feedbackLimits=new Map();
 async function submitSurvey(req,res){
  if(!origin||req.headers.origin!==origin||req.headers['content-type']?.split(';')[0]!=='application/x-www-form-urlencoded')return survey(res,403,'Open the survey from the shop and try again.');
  let form;
- try{form=new URLSearchParams((await rawBody(req,20000)).toString())}catch{return survey(res,400,'Please shorten your answers.')}
+ try{form=new URLSearchParams((await rawBody(req,36000)).toString())}catch{return survey(res,400,'Please shorten your answers.')}
  const answers=Object.fromEntries(questions.map(([key])=>[key,(form.get(key)||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').trim()]));
- const lines=Object.values(answers);
- if(form.get('website')||!lines.some(Boolean))return survey(res,422,'Please answer at least one question.',answers);
- if(lines.some(s=>s.length>350||/@|https?:|www\.|(?:\d[\s().-]*){7}|\b(?:\d{1,3}\.){3}\d{1,3}\b|cs_(?:test|live)_/i.test(s)))return survey(res,422,'Use 350 characters or fewer per answer and remove contact details, links and order numbers.',answers);
+ const details=Object.fromEntries(optionalFields.map(([key])=>[key,(form.get(key)||'').replace(/[\x00-\x1f\x7f]+/g,' ').trim()]));
+ const values={...answers,...details},lines=Object.values(answers);
+ if(form.get('website')||!lines.some(Boolean))return survey(res,422,'Please answer at least one question.',values);
+ if(lines.some(s=>s.length>350)||optionalFields.some(([key,,,,max])=>details[key].length>max))return survey(res,422,'Please shorten your response to fit the field limits.',values);
+ if(details.email&&!/^[^\s@]+@[^\s@]+$/.test(details.email))return survey(res,422,'Please check the email address or leave it blank.',values);
+ const summary=Object.fromEntries(Object.entries(answers).map(([k,v])=>[k,/@|https?:|www\.|(?:\d[\s().-]*){7}|\b(?:\d{1,3}\.){3}\d{1,3}\b|cs_(?:test|live)_|\border\s*(?:#|number|id|no\.)/i.test(v)?'[private answer]':v]));
  const now=Date.now(),ip=req.headers['cf-connecting-ip']||String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim();
  for(const [k,until] of feedbackLimits)if(until<=now)feedbackLimits.delete(k);
- const bucket=hash('survey:'+ip),duplicate=hash(bucket+JSON.stringify(answers));
+ const bucket=hash('survey:'+ip),duplicate=hash(bucket+JSON.stringify(values));
  if(!feedbackLimits.has(duplicate)){
-  if(feedbackLimits.has(bucket)||feedbackLimits.size>4000)return survey(res,429,'Please wait a minute and try again.',answers);
+  if(feedbackLimits.has(bucket)||feedbackLimits.size>4000)return survey(res,429,'Please wait a minute and try again.',values);
   feedbackLimits.set(bucket,now+60000);feedbackLimits.set(duplicate,now+600000);
-  console.log('SF_FEEDBACK '+Buffer.from(JSON.stringify(answers)).toString('base64'));
+  if(Object.values(details).some(Boolean)||JSON.stringify(summary)!==JSON.stringify(answers))
+   console.log('SF_PRIVATE '+privateFeedback(answers,details));
+  console.log('SF_FEEDBACK '+Buffer.from(JSON.stringify(summary)).toString('base64'));
  }
  res.writeHead(303,{...headers,Location:'/feedback/thanks'});res.end();
 }
