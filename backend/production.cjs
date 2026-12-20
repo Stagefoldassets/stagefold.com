@@ -682,7 +682,7 @@ function survey(res,status=200,msg='',values={}){
  page(res,status,`<style>label{display:block;font-weight:680;margin:20px 0}fieldset{min-width:0;margin:30px 0 22px;padding:0 18px 6px;background:#f7f8f3;border:1px solid var(--line);border-radius:12px}legend{font-weight:750;font-size:20px;line-height:1.2}textarea,input:not([hidden]){display:block;width:100%;resize:vertical;font:400 16px/1.45 system-ui;border:1px solid #8d9994;border-radius:8px;margin-top:6px;padding:12px;color:var(--ink)}textarea:focus,input:focus{outline:3px solid #739b37}textarea::placeholder{color:#646c68}.btn{cursor:pointer}</style>
  <div class="eyebrow">Studio Supply · Visitor survey</div><h1>Help shape the shop</h1>
  <p>Answer any one question or all five. We use your suggestions to improve the shop and choose what to make next.</p>
- <p style="font-size:14px">Responses go to the shop team through private server logs and may be summarized in our internal report.</p>
+ <p style="font-size:14px">We send your response, including any optional details, directly to the shop owner by email through a private server log. We may summarize feedback in internal reports.</p>
  ${msg?'<p role="alert" style="color:#993322;font-weight:bold">'+msg+'</p>':''}
  <form method="post" action="/feedback" autocomplete="off"><input hidden name="website" tabindex="-1">${fields}<fieldset><legend>More details (optional)</legend><p>Want us to follow up? Leave your email or phone number. You can also share a reference link or tell us which order you’re writing about.</p><p style="font-size:14px">These details are encrypted and kept out of our reports. For order questions, a reference number is enough. Never enter payment details or passwords.</p>${optional}</fieldset><button class="btn" type="submit">Send feedback</button></form>`, 'Visitor feedback');
 }
@@ -704,8 +704,8 @@ async function submitSurvey(req,res){
  if(!feedbackLimits.has(duplicate)){
   if(feedbackLimits.has(bucket)||feedbackLimits.size>4000)return survey(res,429,'Please wait a minute and try again.',values);
   feedbackLimits.set(bucket,now+60000);feedbackLimits.set(duplicate,now+600000);
-  if(Object.values(details).some(Boolean)||JSON.stringify(summary)!==JSON.stringify(answers))
-   console.log('SF_PRIVATE '+privateFeedback(answers,details));
+  // Each accepted submission has a single encrypted record for owner email delivery.
+  console.log('SF_PRIVATE '+privateFeedback(answers,details));
   console.log('SF_FEEDBACK '+Buffer.from(JSON.stringify(summary)).toString('base64'));
  }
  res.writeHead(303,{...headers,Location:'/feedback/thanks'});res.end();
