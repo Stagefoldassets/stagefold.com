@@ -775,19 +775,19 @@ let d;try{d=await readBody(req)}catch{return json(res,400,{error:'Invalid reques
 if(!validCart(d))return json(res,400,{error:'Invalid cart.'});
 const items=itemsFor(d.ids);
 // A standalone free sample does not require a Stripe session. Mixed carts remain paid checkout.
-if(items.length===1&&items[0].id==='sample'&&items[0].amount===0){event('free_checkout');return json(res,200,{url:'/free-sample'})}
+if(items.length===1&&items[0].id==='sample'&&items[0].amount===0){event((req.headers['user-agent']==='StudioSupply-Synthetic-Monitor/1.0'&&internalTraffic(req))?'synthetic_free_checkout':'free_checkout');return json(res,200,{url:'/free-sample'})}
 await preflight(items,call,storage);
 const s=await call('POST','checkout/sessions',checkoutForm(browser,items),'sf-prod-'+hash(browser+':'+d.requestId+':'+d.ids.join(',')));
 if(!sessionItems(s,browser)||typeof s.url!=='string'||!s.url.startsWith('https://checkout.stripe.com/'))throw Error('Invalid checkout session');
-res.setHeader('Set-Cookie','sf_prod='+browser+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800');event('checkout_started',{order:orderRef(s.id),amount:total(items),products:items.map(p=>p.id)});return json(res,200,{url:s.url})}
+res.setHeader('Set-Cookie','sf_prod='+browser+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800');event((req.headers['user-agent']==='StudioSupply-Synthetic-Monitor/1.0'&&internalTraffic(req))?'synthetic_checkout_started':'checkout_started',{order:orderRef(s.id),amount:total(items),products:items.map(p=>p.id)});return json(res,200,{url:s.url})}
 if(req.method==='GET'&&u.pathname==='/free-sample'){stage='free delivery';
 // Only this explicitly public zero-price asset is eligible; never accept a product or file identifier.
 if(!isConfigured())return json(res,503,{error:'Free sample temporarily unavailable.'});
 if(!allowed('free:'+String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',').pop().trim()))return json(res,429,{error:'Please try again later.'});
 const f=PRODUCTS.sample.files[0],token=await storage([f]),body=await download(f,token);
-res.writeHead(200,{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+customerFilename(f)+'"','Content-Length':String(f.size)});await pipeline(Readable.fromWeb(body),res);event('free_download_completed');return}
+res.writeHead(200,{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="'+customerFilename(f)+'"','Content-Length':String(f.size)});await pipeline(Readable.fromWeb(body),res);event((req.headers['user-agent']==='StudioSupply-Synthetic-Monitor/1.0'&&internalTraffic(req))?'synthetic_free_download_completed':'free_download_completed');return}
 if(req.method==='GET'&&u.pathname==='/checkout/return'){
-stage='order confirmation';const id=u.searchParams.get('session_id'),recovered=recoveryId(recoveryCookie(req))===id&&validSession(id),order=isConfigured()&&await verifyOrder(id,browser,call,recovered);if(!order){event('order_verification_denied');return page(res,403,'<div class="eyebrow">Order verification</div><h1>Order access not verified</h1><p>Use the original checkout browser or open the private link from your order receipt. If payment is pending, reload after confirmation.</p><a href="/">Return to Studio Supply</a>')}
+stage='order confirmation';const id=u.searchParams.get('session_id'),recovered=recoveryId(recoveryCookie(req))===id&&validSession(id),order=isConfigured()&&await verifyOrder(id,browser,call,recovered);if(!order){event((req.headers['user-agent']==='StudioSupply-Synthetic-Monitor/1.0'&&internalTraffic(req))?'synthetic_order_verification_denied':'order_verification_denied');return page(res,403,'<div class="eyebrow">Order verification</div><h1>Order access not verified</h1><p>Use the original checkout browser or open the private link from your order receipt. If payment is pending, reload after confirmation.</p><a href="/">Return to Studio Supply</a>')}
 event('order_verified',{order:orderRef(id),amount:total(order.items),products:order.items.map(p=>p.id)});return page(res,200,orderPage(order))}
 if(req.method==='GET'&&u.pathname==='/download'){
 stage='paid download verification';const id=u.searchParams.get('session_id'),recovered=recoveryId(recoveryCookie(req))===id&&validSession(id),items=isConfigured()&&await verify(id,browser,call,recovered);if(!items)return json(res,403,{error:'Payment or browser authorization not verified.'});
