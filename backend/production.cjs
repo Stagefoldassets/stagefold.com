@@ -7,7 +7,7 @@ const ACCOUNT='acct_1UnC0ACHLflCsYNH';
 const FLORAL_ARCHIVE_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA79g","filename":"Stagefold_Floral_Collection_Catalog.jpg","size":4170157});
 const FLORAL_ARCHIVE_LISTING=Object.freeze({"id":"floral-archive","name":"The Floral Archive","era":"Mixed historical styles","category":"Wallpaper","material":"Pattern","price":9,"image":"/preview/floral-archive.jpg","desc":"24 small-scale floral wallpaper designs, from subdued botanical patterns to colorful chintz. Price $9.00 USD. Includes 24 × 120 inch panels, upscaled 300-DPI PNGs (7,200 × 36,000 px), simplified scalable vector SVGs, raster-backed SVGs, original artwork and horizontal repeat previews. Delivered in 12 ZIP volumes (approximately 1.06 GB total). Print proof recommended for close-view applications.","kind":"collection","members":[],"active":true});
 const CHAIR_PREVIEW=Object.freeze({file:'id:PVbe0j3d8MEAAAAAAAA8jg',filename:'Amish_Shaker_Chair_Review.jpg',size:557052});
-const CHAIR_LISTING=Object.freeze({"id":"amish-shaker-chair","name":"Amish Shaker Chair","era":"Shaker","category":"Furniture","material":"Wood and rush","price":1.99,"image":"/preview/amish-shaker-chair-v2.jpg","desc":"A single 3D ladder-back chair with curved slats, turned posts and a woven rush seat. Open the native SketchUp (.skp) or Blender (.blend) model, or import FBX, COLLADA (.dae) or OBJ with its MTL file. The 18.8 MB ZIP also includes JPG and PNG textures and views, SketchUp Ruby scripts (.rb), JSON data and a TXT guide.","kind":"collection","members":[],"active":true});
+const CHAIR_LISTING=Object.freeze({"id":"amish-shaker-chair","name":"Amish Shaker Chair","era":"Shaker","category":"Furniture","material":"Wood and rush","price":2.99,"image":"/preview/amish-shaker-chair-v2.jpg","desc":"A single 3D ladder-back chair with curved slats, turned posts and a woven rush seat. Open the native SketchUp (.skp) or Blender (.blend) model, or import FBX, COLLADA (.dae) or OBJ with its MTL file. The 18.8 MB ZIP also includes JPG and PNG textures and views, SketchUp Ruby scripts (.rb), JSON data and a TXT guide.","kind":"collection","members":[],"active":true});
 const WINGBACK_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA81w","filename":"Burgundy_Wingback_Review.jpg","size":839080});
 const WINGBACK_LISTING=Object.freeze({"id":"burgundy-wingback-chair","name":"Burgundy Rolling Wingback Chair","era":"Traditional","category":"Furniture","material":"Burgundy leather and wood","price":2.99,"image":"/preview/burgundy-wingback-chair.jpg","desc":"A detailed burgundy tufted rolling wingback chair for scenic design, visualization and drafting. The 41.1 MB ZIP includes native SketchUp (.skp), Blender (.blend), GLB, FBX, two COLLADA (.dae) models, OBJ and MTL; a DXF with front, rear, side and top views; transparent PNG views, seven material textures, Ruby helpers, JSON data and a TXT guide. Approximate original model dimensions: 29.2 × 29.0 × 46.4 inches.","kind":"collection","members":[],"active":true});
 const PRODUCTS=Object.freeze({
@@ -15,8 +15,8 @@ const PRODUCTS=Object.freeze({
   "amish-shaker-chair": {
   "id": "amish-shaker-chair",
   "name": "Amish Shaker Chair",
-  "price": "price_1UoS7bCHLflCsYNHRfV43Dwp",
-  "amount": 199,
+  "price": "price_1Up2E9CHLflCsYNHxM6HZqEx",
+  "amount": 299,
   "currency": "usd",
   "files": [
     {
@@ -427,7 +427,7 @@ const PRODUCTS=Object.freeze({
     ]
   }
 });
-const LEGACY_PRICES=Object.freeze({"floral-archive":{"price":"price_1UnEv3CHLflCsYNHJHYd1lBa","amount":2999},"london":{"price":"price_1UnEP6CHLflCsYNHvsGL9kAs","amount":2200},"gold":{"price":"price_1UnEPHCHLflCsYNHw2Xelwv6","amount":1500},"railings":{"price":"price_1UnEPKCHLflCsYNH9ORy5rRT","amount":1800},"victorian":{"price":"price_1UnEPPCHLflCsYNHXOdUT4Nv","amount":1000}});
+const LEGACY_PRICES=Object.freeze({"amish-shaker-chair":{"price":"price_1UoS7bCHLflCsYNHRfV43Dwp","amount":199},"floral-archive":{"price":"price_1UnEv3CHLflCsYNHJHYd1lBa","amount":2999},"london":{"price":"price_1UnEP6CHLflCsYNHvsGL9kAs","amount":2200},"gold":{"price":"price_1UnEPHCHLflCsYNHw2Xelwv6","amount":1500},"railings":{"price":"price_1UnEPKCHLflCsYNH9ORy5rRT","amount":1800},"victorian":{"price":"price_1UnEPPCHLflCsYNHXOdUT4Nv","amount":1000}});
 const uniqueFiles=items=>[...new Map(items.flatMap(p=>p.files).map(f=>[f.file,f])).values()];
 const itemsFor=ids=>Array.isArray(ids)&&ids.length>0&&ids.length<=Object.keys(PRODUCTS).length&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&Object.hasOwn(PRODUCTS,id))?ids.map(id=>PRODUCTS[id]):null;
 const total=items=>items.reduce((n,p)=>n+p.amount,0);
