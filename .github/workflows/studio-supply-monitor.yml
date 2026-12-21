@@ -1,0 +1,123 @@
+name: Studio Supply independent monitoring
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/studio-supply-monitor.yml'
+  schedule:
+    - cron: '21 * * * *'
+    - cron: '47 12 * * *'
+permissions: {}
+concurrency:
+  group: studio-supply-independent-monitor
+  cancel-in-progress: false
+jobs:
+  public-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      RUN_PAID: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 12 * * *') && 'true' || 'false' }}
+    steps:
+      - name: Verify public health, checkout and delivery
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import io, json, os, re, time, uuid, zipfile
+          from http.cookiejar import CookieJar
+          from urllib.error import HTTPError
+          from urllib.parse import urlsplit
+          from urllib.request import Request, build_opener, HTTPCookieProcessor
+          
+          BASE = "https://stagefold-checkout-sandbox.onrender.com"
+          UA = "StudioSupply-Synthetic-Monitor/1.0"
+          client = build_opener(HTTPCookieProcessor(CookieJar()))
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          
+          def note(message):
+              print(message, flush=True)
+              if summary:
+                  with open(summary, "a", encoding="utf-8") as out:
+                      out.write("- " + message + "\n")
+          
+          def check(test, description):
+              if not test:
+                  raise RuntimeError(description)
+          
+          def request(path, payload=None, opener=client, expected=200, max_bytes=8_000_000):
+              h = {"User-Agent": UA, "Cache-Control": "no-cache"}
+              data = None
+              if payload is not None:
+                  h.update({"Origin": BASE, "Content-Type": "application/json"})
+                  data = json.dumps(payload).encode()
+              try:
+                  response = opener.open(Request(BASE + path, data=data, headers=h), timeout=90)
+              except HTTPError as exc:
+                  response = exc
+              with response as r:
+                  check(r.code == expected, "Unexpected HTTP status: " + str(r.code))
+                  check(urlsplit(r.geturl()).netloc == urlsplit(BASE).netloc, "Unexpected redirect origin")
+                  check(r.headers.get("Content-Encoding", "identity") == "identity", "Unexpected encoding")
+                  body = r.read(max_bytes + 1)
+                  check(len(body) <= max_bytes, "Response exceeds expected size")
+                  return r.headers, body
+          
+          stage = "public HTTP health"
+          try:
+              for attempt in range(3):
+                  try:
+                      started = time.monotonic()
+                      _, body = request("/healthz")
+                      health = json.loads(body)
+                      check(health.get("status") == "ok" and health.get("mode") == "production"
+                            and health.get("configurationPresent") is True and health.get("checkoutEnabled") is True,
+                            "Health response not checkout-ready")
+                      break
+                  except Exception:
+                      if attempt == 2:
+                          raise
+                      time.sleep(10)
+              note("PASS: independent public HTTPS /healthz; production checkout enabled; response %.1f s" % (time.monotonic() - started))
+              stage = "storefront"
+              _, html = request("/?sf_internal=1")
+              check(b"Studio Supply" in html and b"/api/checkout" in html, "Missing storefront checkout")
+              note("PASS: storefront HTML and checkout route")
+              stage = "anonymous paid download denial"
+              request("/download?session_id=cs_live_invalid&file=0", opener=build_opener(), expected=403)
+              note("PASS: anonymous paid download rejected")
+              stage = "free sample checkout"
+              _, body = request("/api/checkout", {"ids": ["sample"], "requestId": str(uuid.uuid4())})
+              check(json.loads(body).get("url") == "/free-sample", "Wrong free checkout destination")
+              stage = "free sample ZIP delivery"
+              headers, body = request("/free-sample", max_bytes=2_000_000)
+              check(headers.get("Content-Type", "").split(";")[0] == "application/zip", "Wrong download type")
+              check("Studio_Supply_Free_Sample.zip" in headers.get("Content-Disposition", ""), "Wrong download filename")
+              check(int(headers.get("Content-Length", "-1")) == len(body) and len(body) > 0, "Truncated download")
+              with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                  check(bool(archive.namelist()) and archive.testzip() is None, "Corrupt/empty ZIP")
+              note("PASS: free checkout through complete real Dropbox ZIP delivery (%d bytes; file CRC verified)" % len(body))
+              if os.environ.get("RUN_PAID") == "true":
+                  stage = "paid checkout session creation (no payment)"
+                  _, body = request("/api/checkout", {"ids": ["amish-shaker-chair"], "requestId": str(uuid.uuid4())})
+                  url = json.loads(body).get("url", "")
+                  parts = urlsplit(url)
+                  check(parts.scheme == "https" and parts.hostname == "checkout.stripe.com"
+                        and parts.netloc == "checkout.stripe.com", "Checkout URL is not Stripe HTTPS")
+                  match = re.search(r"/(cs_live_[A-Za-z0-9]+)(?:/|$)", parts.path)
+                  check(match is not None, "Expected live Stripe Checkout session")
+                  sid = match.group(1)
+                  note("PASS: production paid checkout created a live Stripe session; no payment attempted")
+                  stage = "unpaid order and download rejection"
+                  request("/checkout/return?session_id=" + sid, expected=403)
+                  request("/download?session_id=" + sid + "&file=0", expected=403)
+                  note("PASS: unpaid session denied confirmation and private delivery")
+              else:
+                  note("SKIP: paid session creation (daily and manual runs only)")
+              note("NOT TESTED: payment authorization, post-payment private delivery, receipt email; requires controlled paid transaction.")
+          except Exception as exc:
+              # Never emit a URL, session, cookies, HTML, exception details or file content.
+              detail = (" (" + str(exc) + ")") if type(exc) is RuntimeError else ""
+              note("FAIL: " + stage + detail + " [" + type(exc).__name__ + "]")
+              raise SystemExit(1) from None
+          
+          PY
