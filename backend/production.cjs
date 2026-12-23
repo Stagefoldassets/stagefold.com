@@ -841,7 +841,7 @@ function groupShopItems(matching,catalog,chairPage){
 function chairCollectionCard(chairs){
  const columns=Math.max(1,Math.ceil(Math.sqrt(chairs.length*1.5)));
  const rows=Math.ceil(chairs.length/columns);
- const tiles=chairs.map(p=>'<div class="chairs-collection-tile"><img loading="lazy" src="'+esc(image(p))+'" alt="" title="'+esc(p.name)+'"></div>');
+ const tiles=chairs.map(p=>'<div class="chairs-collection-tile" data-chair="'+esc(p.id)+'"><img loading="lazy" src="'+esc(image(p))+'" alt="" title="'+esc(p.name)+'"></div>');
  const mosaic=Array.from({length:rows},(_,i)=>'<div class="chairs-collection-row">'+tiles.slice(i*columns,(i+1)*columns).join('')+'</div>').join('');
  return '<a class="product chairs-collection" href="/chairs" aria-label="Browse Chairs collection, '+chairs.length+' individual chairs">'+
   '<div class="image chairs-collection-art" aria-hidden="true" style="--chair-rows:'+rows+';--chair-columns:'+columns+'">'+mosaic+'</div>'+
@@ -852,6 +852,7 @@ const chairCollectionStyle=`<style>
 .chairs-collection-row{display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;min-width:0}
 .chairs-collection-tile{flex:0 1 auto;height:100%;aspect-ratio:928/1152;position:relative;overflow:hidden;background:#fff;min-width:0;max-width:calc((100% - (var(--chair-columns) - 1)*5px)/var(--chair-columns))}
 .chairs-collection .chairs-collection-tile img{position:absolute;width:215.52%;height:138.89%;max-width:none;left:-6.47%;top:-21.61%;object-fit:fill;transform:none!important}
+.chairs-collection .chairs-collection-tile[data-chair="amish-shaker-chair"] img{width:auto;height:126%;left:50%;top:-23.1%;object-fit:contain;transform:translateX(-20.6%)!important;clip-path:inset(19% 61.8% 6% 3%)}
 .chairs-collection .mini.primary{display:block;width:100%;text-align:center}
 .chairs-page #bundles,.chairs-page #about,.chairs-page .categories{display:none}
 .chairs-page #shop{padding-top:28px;min-height:62vh}
@@ -945,7 +946,7 @@ assert.equal(groupsChairs.count,5);assert.equal(groupsChairs.showCollection,fals
 assert.equal(groupShopItems([BENTWOOD_LISTING],catalogFixture,false).count,1);
 assert.equal(groupShopItems([FLORAL_ARCHIVE_LISTING],catalogFixture,true).count,0);
 const card=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs,esc:String,image:p=>p.image});
-assert(card.includes('href="/chairs"'));assert(card.includes('5 individual chairs'));assert(!card.includes('data-add'));assert.equal((card.match(/class="chairs-collection-tile"/g)||[]).length,chairs.length);for(const p of chairs)assert(card.includes(p.image));const largerCard=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs:[...chairs,{...chairs[0],id:'new-chair',name:'New chair',image:'/preview/new-chair.jpg'}],esc:String,image:p=>p.image});assert.equal((largerCard.match(/class="chairs-collection-tile"/g)||[]).length,6);assert(largerCard.includes('/preview/new-chair.jpg'));
+assert(card.includes('href="/chairs"'));assert(card.includes('5 individual chairs'));assert(!card.includes('data-add'));assert.equal((card.match(/class="chairs-collection-tile" data-chair=/g)||[]).length,chairs.length);for(const p of chairs)assert(card.includes(p.image));const largerCard=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs:[...chairs,{...chairs[0],id:'new-chair',name:'New chair',image:'/preview/new-chair.jpg'}],esc:String,image:p=>p.image});assert.equal((largerCard.match(/class="chairs-collection-tile" data-chair=/g)||[]).length,6);assert(largerCard.includes('/preview/new-chair.jpg'));
 assert(storefront().includes('const chairCollectionPage=false;'));assert(storefront(true).includes('const chairCollectionPage=true;'));
 assert(storefront(true).includes('<h1>Chairs</h1>'));assert(storefront(true).includes('href="/#shop">← All collections'));
 for(const page of [storefront(),storefront(true)]){assert(page.includes('const grouped=groupShopItems(list,catalog,chairCollectionPage)'));assert(page.includes('displayCount?(grouped.showCollection?chairCollectionCard(grouped.chairs)'));for(const [,code] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new (require('node:vm').Script)(code);}
