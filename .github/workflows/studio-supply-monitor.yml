@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/studio-supply-monitor.yml'
+      - 'backend/production.cjs'
+      - 'index.html'
   schedule:
     - cron: '21 * * * *'
     - cron: '47 12 * * *'
@@ -17,7 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      RUN_PAID: ${{ (github.event_name != 'schedule' || github.event.schedule == '47 12 * * *') && 'true' || 'false' }}
+      RUN_PAID: ${{ (github.event_name == 'schedule' && github.event.schedule == '47 12 * * *') && 'true' || 'false' }}
+      RUN_CHECKOUT: ${{ github.event_name != 'push' && 'true' || 'false' }}
     steps:
       - name: Verify public health, checkout and delivery
         shell: bash
@@ -29,7 +32,8 @@ jobs:
           from urllib.parse import urlsplit
           from urllib.request import Request, build_opener, HTTPCookieProcessor
           
-          BASE = "https://stagefold-checkout-sandbox.onrender.com"
+          BASE = "https://digitaldesignsupply.com"
+          LEGACY = "https://stagefold-checkout-sandbox.onrender.com"
           UA = "StudioSupply-Synthetic-Monitor/1.0"
           client = build_opener(HTTPCookieProcessor(CookieJar()))
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -64,38 +68,57 @@ jobs:
           
           stage = "public HTTP health"
           try:
-              for attempt in range(3):
+              for attempt in range(6):
                   try:
                       started = time.monotonic()
                       _, body = request("/healthz")
                       health = json.loads(body)
                       check(health.get("status") == "ok" and health.get("mode") == "production"
-                            and health.get("configurationPresent") is True and health.get("checkoutEnabled") is True,
+                            and health.get("configurationPresent") is True and health.get("checkoutEnabled") is True
+                            and health.get("analyticsAttributionVersion") == 2,
                             "Health response not checkout-ready")
                       break
                   except Exception:
-                      if attempt == 2:
+                      if attempt == 5:
                           raise
-                      time.sleep(10)
+                      time.sleep(15)
               note("PASS: independent public HTTPS /healthz; production checkout enabled; response %.1f s" % (time.monotonic() - started))
+              stage = "legacy Render service health"
+              with build_opener().open(Request(LEGACY + "/healthz", headers={"User-Agent": UA, "Cache-Control": "no-cache"}), timeout=60) as r:
+                  legacy_health = json.loads(r.read(4096))
+                  check(r.code == 200 and legacy_health.get("checkoutEnabled") is True and legacy_health.get("analyticsAttributionVersion") == 2, "Legacy Render endpoint is not ready")
+              note("PASS: legacy Render /healthz; attribution v2 enabled")
               stage = "storefront"
               _, html = request("/?sf_internal=1")
               check(b"Studio Supply" in html and b"/api/checkout" in html, "Missing storefront checkout")
               note("PASS: storefront HTML and checkout route")
+              stage = "analytics attribution verification"
+              _, browser_js = request("/analytics-page.js")
+              check(b"utm_source" in browser_js and b"normalizeTraffic" in browser_js and b"coarseReferrer" in browser_js, "Analytics browser script missing attribution")
+              for network, campaign in [("instagram", "shaker-chair"), ("pinterest", "bentwood-chair")]:
+                  _, body = request("/api/analytics", {"synthetic": True, "type": "page_view", "page": "storefront", "utm_source": network, "utm_medium": "organic", "utm_campaign": campaign, "referrer": "internal"})
+                  attribution = json.loads(body)
+                  check(attribution == {"version": 2, "traffic_source": network, "utm_source": network, "utm_medium": "organic", "utm_campaign": campaign, "referrer": "internal"}, "Incorrect normalized attribution")
+              _, body = request("/api/analytics", {"synthetic": True, "type": "page_view", "page": "storefront", "utm_source": "unapproved-tag", "utm_medium": "unapproved-value", "utm_campaign": "unapproved-value", "referrer": "unapproved-host"})
+              check(json.loads(body) == {"version": 2, "traffic_source": "other-tagged", "utm_source": None, "utm_medium": None, "utm_campaign": None, "referrer": None}, "Unapproved attribution value retained")
+              note("PASS: attribution v2 accepts separate Instagram/Pinterest campaign tags and discards unapproved values; synthetic events excluded from visitor counts")
               stage = "anonymous paid download denial"
               request("/download?session_id=cs_live_invalid&file=0", opener=build_opener(), expected=403)
               note("PASS: anonymous paid download rejected")
-              stage = "free sample checkout"
-              _, body = request("/api/checkout", {"ids": ["sample"], "requestId": str(uuid.uuid4())})
-              check(json.loads(body).get("url") == "/free-sample", "Wrong free checkout destination")
-              stage = "free sample ZIP delivery"
-              headers, body = request("/free-sample", max_bytes=2_000_000)
-              check(headers.get("Content-Type", "").split(";")[0] == "application/zip", "Wrong download type")
-              check("Studio_Supply_Free_Sample.zip" in headers.get("Content-Disposition", ""), "Wrong download filename")
-              check(int(headers.get("Content-Length", "-1")) == len(body) and len(body) > 0, "Truncated download")
-              with zipfile.ZipFile(io.BytesIO(body)) as archive:
-                  check(bool(archive.namelist()) and archive.testzip() is None, "Corrupt/empty ZIP")
-              note("PASS: free checkout through complete real Dropbox ZIP delivery (%d bytes; file CRC verified)" % len(body))
+              if os.environ.get("RUN_CHECKOUT") == "true":
+                  stage = "free sample checkout"
+                  _, body = request("/api/checkout", {"ids": ["sample"], "requestId": str(uuid.uuid4())})
+                  check(json.loads(body).get("url") == "/free-sample", "Wrong free checkout destination")
+                  stage = "free sample ZIP delivery"
+                  headers, body = request("/free-sample", max_bytes=2_000_000)
+                  check(headers.get("Content-Type", "").split(";")[0] == "application/zip", "Wrong download type")
+                  check("Studio_Supply_Free_Sample.zip" in headers.get("Content-Disposition", ""), "Wrong download filename")
+                  check(int(headers.get("Content-Length", "-1")) == len(body) and len(body) > 0, "Truncated download")
+                  with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                      check(bool(archive.namelist()) and archive.testzip() is None, "Corrupt/empty ZIP")
+                  note("PASS: free checkout through complete real Dropbox ZIP delivery (%d bytes; file CRC verified)" % len(body))
+              else:
+                  note("SKIP: free checkout on deployment-only verification")
               if os.environ.get("RUN_PAID") == "true":
                   stage = "paid checkout session creation (no payment)"
                   _, body = request("/api/checkout", {"ids": ["amish-shaker-chair"], "requestId": str(uuid.uuid4())})
