@@ -1,4 +1,4 @@
-name: Studio Supply independent monitoring
+name: Digital Design Supply independent monitoring
 on:
   workflow_dispatch:
   push:
@@ -89,8 +89,16 @@ jobs:
                   check(r.code == 200 and legacy_health.get("checkoutEnabled") is True and legacy_health.get("analyticsAttributionVersion") == 2, "Legacy Render endpoint is not ready")
               note("PASS: legacy Render /healthz; attribution v2 enabled")
               stage = "storefront"
-              _, html = request("/?sf_internal=1")
-              check(b"Studio Supply" in html and b"/api/checkout" in html, "Missing storefront checkout")
+              # A push can start the probe before the new storefront has finished deploying.
+              for attempt in range(10):
+                  _, html = request("/?sf_internal=1")
+                  if b"<title>Digital Design Supply" in html and b"/dds-logo.svg" in html:
+                      break
+                  check(attempt < 9 and os.environ.get("GITHUB_EVENT_NAME") == "push", "Missing Digital Design Supply branding")
+                  time.sleep(12)
+              check(b"/api/checkout" in html, "Missing storefront checkout")
+              _, logo = request("/dds-logo.svg", max_bytes=50000)
+              check(b"<title>Digital Design Supply</title>" in logo, "Missing store logo")
               note("PASS: storefront HTML and checkout route")
               stage = "analytics attribution verification"
               _, browser_js = request("/analytics-page.js")
@@ -112,7 +120,7 @@ jobs:
                   stage = "free sample ZIP delivery"
                   headers, body = request("/free-sample", max_bytes=2_000_000)
                   check(headers.get("Content-Type", "").split(";")[0] == "application/zip", "Wrong download type")
-                  check("Studio_Supply_Free_Sample.zip" in headers.get("Content-Disposition", ""), "Wrong download filename")
+                  check("Digital_Design_Supply_Free_Sample.zip" in headers.get("Content-Disposition", ""), "Wrong download filename")
                   check(int(headers.get("Content-Length", "-1")) == len(body) and len(body) > 0, "Truncated download")
                   with zipfile.ZipFile(io.BytesIO(body)) as archive:
                       check(bool(archive.namelist()) and archive.testzip() is None, "Corrupt/empty ZIP")
