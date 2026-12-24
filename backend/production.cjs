@@ -565,8 +565,15 @@ function productImageViewer(){
  .sf-purchase .btn{flex:1;width:auto;margin:0;min-height:46px;font-size:14px}
  @media(min-width:761px){.sf-preview-panel{position:sticky;top:0}}
  @media(max-width:760px){
+  /* Let the price and button stick for the full description as the image scrolls away. */
+  .detail{display:block}
+  .sf-preview-panel{display:contents}
+  #modalContent:has(.detail){scroll-padding-top:76px}
   .detail .sf-preview-trigger img{max-height:min(48dvh,calc(94dvh - 180px))}
-  .sf-purchase{gap:12px}
+  .sf-purchase{
+   position:sticky;top:0;z-index:1;background:var(--white);
+   gap:12px;margin:0 0 11px;padding:12px 0 10px;border-bottom:1px solid var(--line)
+  }
   .sf-purchase .price{font-size:22px}
   .sf-purchase .btn{padding-inline:10px}
  }
