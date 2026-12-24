@@ -133,7 +133,7 @@ dialog.addEventListener('close', () => {
 // Preserve campaign parameters on the visitor's page, while the actual Share
 // buttons always send a clean link. Reopen old /?product=... links as well.
 const incoming = new URLSearchParams(location.search).get('product');
-const pageTitle = collectionPage ? (collectionPage === 'chairs' ? 'Chairs' : 'Sofas') + ' | Digital Design Supply' :
+const pageTitle = collectionPage ? (collectionPage[0].toUpperCase() + collectionPage.slice(1)) + ' | Digital Design Supply' :
   'Digital Design Supply | Digital design assets created by designers, for designers.';
 const displayDetail = detail;
 function reflectDetail(id) {
