@@ -1092,6 +1092,9 @@ function productSpecs(p,summaryOnly=false) {
     (item.previews?'<p class="spec-note">'+item.previews.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>').join(' · ')+'</p>':'')+'</section>';
 }
 const specStyle=`<style>
+.hero .hero-inner{padding-block:18px 21px;gap:9px}
+.hero h1{font-size:clamp(28px,3.4vw,48px);line-height:1.08;letter-spacing:-.045em;max-width:100%;text-wrap:balance}
+@media(max-width:760px){.hero .hero-inner{padding-block:13px 15px;gap:8px}.hero h1{font-size:clamp(17px,4.8vw,32px);line-height:1.12;letter-spacing:-.045em}}
 .workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px;padding-top:15px;border-top:1px solid #ffffff30}
 .workflow-stage{padding:0 12px 0 0;min-width:0}
 .workflow-stage + .workflow-stage{padding-left:14px;border-left:1px solid #ffffff30}
