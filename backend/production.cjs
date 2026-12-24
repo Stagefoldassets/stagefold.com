@@ -1104,7 +1104,38 @@ const specStyle=`<style>
 .file-specs .workflow-pack{background:#e7ebe3;border-left:3px solid #789332;padding:10px 12px;border-radius:5px;margin:12px 0;font-size:13px;line-height:1.5}
 .file-specs .workflow-pack strong{display:block;color:var(--teal);margin-bottom:3px}
 .collection-intro{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:750px}
-@media(max-width:760px){.workflow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding-top:12px}.workflow-stage:nth-child(3){padding-left:0;border-left:0}.workflow-stage:nth-child(4){padding-left:14px}.workflow-stage strong{font-size:13px}.workflow-stage span{font-size:12px}}
+.workflow-stage .workflow-mobile,.workflow-note .workflow-mobile{display:none}
+@media(max-width:760px){
+ body:not(.seo-page) .demo-banner{padding:3px 8px;font-size:10px;line-height:1.4}
+ body:not(.seo-page) .nav{min-height:0;padding-block:4px 2px;gap:0 8px}
+ body:not(.seo-page) .nav .dds-logo{width:210px}
+ body:not(.seo-page) .nav .bag{min-height:42px;padding:6px 10px}
+ body:not(.seo-page) .nav .links{margin-top:0;gap:1px}
+ body:not(.seo-page) .nav .links a,body:not(.seo-page) .nav .links button{min-height:42px;align-items:center;padding:6px 7px;font-size:clamp(11px,3vw,13px)}
+ .hero .hero-inner{padding-block:12px;gap:7px}
+ .hero h1{font-size:clamp(21px,5.4vw,36px);line-height:1.1;text-wrap:balance}
+ .hero-bottom{gap:8px}
+ .hero-copy .tagline{font-size:13px;line-height:1.3;margin-bottom:3px}
+ .hero-copy .intro{font-size:13px;line-height:1.35}
+ .hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}
+ .hero .btn{min-height:42px;padding:7px 5px;text-align:center;line-height:1.2}
+ .workflow{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:0;padding-top:8px}
+ .workflow-stage,.workflow-stage+.workflow-stage{padding:0 3px;min-width:0;text-align:center}
+ .workflow-stage strong{font-size:12px;line-height:1.2;margin-bottom:3px}
+ .workflow-stage .workflow-desktop,.workflow-note .workflow-desktop{display:none}
+ .workflow-stage .workflow-mobile,.workflow-note .workflow-mobile{display:block}
+ .workflow-stage .workflow-mobile{font-size:11px;line-height:1.22}
+ .workflow-note{font-size:11px;line-height:1.3}
+ body:not(.seo-page) #shop{padding-top:13px}
+ body:not(.seo-page) #shop,body:not(.seo-page) #bundles,body:not(.seo-page) #about{scroll-margin-top:94px}
+ body:not(.seo-page) #shop .section-head{margin-bottom:8px}
+ body:not(.seo-page) #shop .section-head h2{font-size:26px}
+ body:not(.seo-page) #shop .filters{padding:6px 0;gap:6px;margin-bottom:10px;grid-template-columns:minmax(0,1fr)}
+ body:not(.seo-page) #shop .categories{flex-wrap:nowrap;overflow-x:auto;max-width:100%;gap:3px;padding-bottom:3px;scrollbar-width:thin}
+ body:not(.seo-page) #shop .categories button{flex:none;min-height:40px;padding:6px 9px}
+ body:not(.seo-page) #shop .filtertools{gap:5px}
+ body:not(.seo-page) #shop .filters input,body:not(.seo-page) #shop .filters select{min-height:40px;padding-block:6px}
+}
 
 .detail>div{min-width:0}
 .detail h2{text-wrap:balance}
@@ -1360,7 +1391,7 @@ function storefront(collection='',productId=null){
  if(!collection){
   raw=raw.replace('<h1>Build worlds. <em>Down to the detail.</em></h1>','<h1>From first concept <em>to final drawing.</em></h1>')
    .replace('Patterns, textures, ornament and architecture for scenic, production and visual design.','More than a 3D model, a CAD drawing or an image. Our coordinated digital assets support the entire design process, from the first idea to the final documentation.')
-   .replace('</div></div></div></section>\n<section class="section" id="shop">','</div></div><div class="workflow" aria-label="The complete design workflow"><div class="workflow-stage"><strong>Concept</strong><span>Explore ideas and build mood boards with reference images and textures.</span></div><div class="workflow-stage"><strong>3D modeling</strong><span>Develop your design with ready-to-use models in multiple formats.</span></div><div class="workflow-stage"><strong>Rendering</strong><span>Bring your vision to life with textured models and transparent image assets.</span></div><div class="workflow-stage"><strong>Drafting</strong><span>Communicate your design with matching, scaled CAD views.</span></div></div><p class="workflow-note">Our multi-format furniture packs bring these stages together. Included formats vary by product.</p></div></section>\n<section class="section" id="shop">')
+   .replace('</div></div></div></section>\n<section class="section" id="shop">','</div></div><div class="workflow" aria-label="The complete design workflow"><div class="workflow-stage"><strong>Concept</strong><span class="workflow-desktop">Explore ideas and build mood boards with reference images and textures.</span><span class="workflow-mobile">Images &amp; textures</span></div><div class="workflow-stage"><strong>3D modeling</strong><span class="workflow-desktop">Develop your design with ready-to-use models in multiple formats.</span><span class="workflow-mobile">Multi-format models</span></div><div class="workflow-stage"><strong>Rendering</strong><span class="workflow-desktop">Bring your vision to life with textured models and transparent image assets.</span><span class="workflow-mobile">Textured models &amp; PNGs</span></div><div class="workflow-stage"><strong>Drafting</strong><span class="workflow-desktop">Communicate your design with matching, scaled CAD views.</span><span class="workflow-mobile">Scaled CAD views</span></div></div><p class="workflow-note"><span class="workflow-desktop">Our multi-format furniture packs bring these stages together. Included formats vary by product.</span><span class="workflow-mobile">Coordinated furniture packs. Formats vary by product.</span></p></div></section>\n<section class="section" id="shop">')
    .replace('<h2>Built for the creative process.</h2>','<h2>One asset. Every stage of design.</h2>')
    .replace('Digital Design Supply brings together digital design resources for scenic designers, production designers, artists and visual storytellers.','Digital Design Supply was created by designers, for designers. We know that a single project moves between inspiration, 3D modeling, visualization and technical drafting. You shouldn’t have to source the same object again at every stage.')
    .replace('Browse a collection, combine styles or preview the free sample collection.','Our multi-format furniture packs bring together coordinated 3D models, transparent images and, where listed, CAD drawings, with many formats derived from the same master geometry. That means a consistent design from concept to presentation to documentation, with less time spent rebuilding assets and more time spent designing. Explore each product to see exactly what is included.')
