@@ -1079,7 +1079,10 @@ function productSpecs(p,summaryOnly=false) {
   const row=([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
   const facts=[['Download',item.download]];
   if(item.size)facts.unshift(['Size',item.size]);
-  return '<section class="file-specs"><p>'+esc(item.intro)+'</p>'+
+  const formats=item.groups.flatMap(([,rows])=>rows.map(([label])=>label));
+  const complete=formats.includes('SKP')&&formats.includes('DXF')&&formats.includes('PNG');
+  const workflowCopy=complete?'<div class="workflow-pack"><strong>One asset. The complete design workflow.</strong>Use the matching images for concept development and presentation, the 3D models for building and rendering your scene, and the CAD views for drafting and documentation.</div>':formats.includes('SKP')&&formats.includes('PNG')?'<div class="workflow-pack"><strong>Designed for more than one stage.</strong>Use the images for concept development and presentation, and the 3D models to build and render your scene. See the included formats below.</div>':'';
+  return '<section class="file-specs"><p>'+esc(item.intro)+'</p>'+workflowCopy+
     (item.reference?'<p class="spec-note"><a href="'+esc(item.reference)+'" target="_blank" rel="noopener noreferrer"><u>View the reference '+esc(item.referenceType||'sofa')+' on Wayfair</u> ↗</a></p>':'')+
     '<dl class="spec-facts">'+facts.map(row).join('')+'</dl>'+
     item.groups.map(([title,rows])=>'<h3>'+esc(title)+'</h3><dl>'+rows.map(row).join('')+'</dl>').join('')+
@@ -1087,6 +1090,17 @@ function productSpecs(p,summaryOnly=false) {
     (item.previews?'<p class="spec-note">'+item.previews.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>').join(' · ')+'</p>':'')+'</section>';
 }
 const specStyle=`<style>
+.workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px;padding-top:15px;border-top:1px solid #ffffff30}
+.workflow-stage{padding:0 12px 0 0;min-width:0}
+.workflow-stage + .workflow-stage{padding-left:14px;border-left:1px solid #ffffff30}
+.workflow-stage strong{display:block;color:var(--gold);font-size:14px;line-height:1.25;margin-bottom:5px}
+.workflow-stage span{display:block;color:#dce6de;font-size:12px;line-height:1.45}
+.workflow-note{font-size:12px;color:#dce6de;margin:0}
+.file-specs .workflow-pack{background:#e7ebe3;border-left:3px solid #789332;padding:10px 12px;border-radius:5px;margin:12px 0;font-size:13px;line-height:1.5}
+.file-specs .workflow-pack strong{display:block;color:var(--teal);margin-bottom:3px}
+.collection-intro{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:750px}
+@media(max-width:760px){.workflow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding-top:12px}.workflow-stage:nth-child(3){padding-left:0;border-left:0}.workflow-stage:nth-child(4){padding-left:14px}.workflow-stage strong{font-size:13px}.workflow-stage span{font-size:12px}}
+
 .detail>div{min-width:0}
 .detail h2{text-wrap:balance}
 .file-specs{font-size:14px;line-height:1.42;overflow-wrap:anywhere}
@@ -1275,6 +1289,18 @@ function storefront(collection='',productId=null){
     '<div class="collection-layout">'+collectionMenu(items,title)+grid+'</div>':grid);
   raw=raw.replace('<body>','<body class="collection-page '+collection+'-page">').replace(/<section class="hero">[\s\S]*?<\/section>/,'').replace('<title>Digital Design Supply | Digital design assets created by designers, for designers.</title>','<title>'+title+' | Digital Design Supply</title>').replace('<meta name="description" content="Digital design assets created by designers, for designers.">','<meta name="description" content="Shop individual digital ' +singular+' models, drafting views and 3D design assets at Digital Design Supply.">').replace('href="#" aria-label="Digital Design Supply home"','href="/" aria-label="Digital Design Supply home"').replace('<a href="#shop">Collections</a>','<a href="/#shop">Collections</a>').replace('<a href="#bundles">Bundles</a>','<a href="/#bundles">Bundles</a>').replace('<a href="#about">About</a>','<a href="/#about">About</a>').replace('<div class="section-head"><h2>Shop collections</h2>','<a class="collection-back" href="/#shop">← All collections</a><div class="section-head"><h1>'+title+'</h1>').replaceAll('Search assets','Search '+collection);
  }
+ if(!collection){
+  raw=raw.replace('<h1>Build worlds. <em>Down to the detail.</em></h1>','<h1>From first concept <em>to final drawing.</em></h1>')
+   .replace('Patterns, textures, ornament and architecture for scenic, production and visual design.','More than a 3D model, a CAD drawing or an image. Our coordinated digital assets support the entire design process, from the first idea to the final documentation.')
+   .replace('</div></div></div></section>\n<section class="section" id="shop">','</div></div><div class="workflow" aria-label="The complete design workflow"><div class="workflow-stage"><strong>Concept</strong><span>Explore ideas and build mood boards with reference images and textures.</span></div><div class="workflow-stage"><strong>3D modeling</strong><span>Develop your design with ready-to-use models in multiple formats.</span></div><div class="workflow-stage"><strong>Rendering</strong><span>Bring your vision to life with textured models and transparent image assets.</span></div><div class="workflow-stage"><strong>Drafting</strong><span>Communicate your design with matching, scaled CAD views.</span></div></div><p class="workflow-note">Our multi-format furniture packs bring these stages together. Included formats vary by product.</p></div></section>\n<section class="section" id="shop">')
+   .replace('<h2>Built for the creative process.</h2>','<h2>One asset. Every stage of design.</h2>')
+   .replace('Digital Design Supply brings together digital design resources for scenic designers, production designers, artists and visual storytellers.','Digital Design Supply was created by designers, for designers. We know that a single project moves between inspiration, 3D modeling, visualization and technical drafting. You shouldn’t have to source the same object again at every stage.')
+   .replace('Browse a collection, combine styles or preview the free sample collection.','Our multi-format furniture packs bring together coordinated 3D models, transparent images and, where listed, CAD drawings, with many formats derived from the same master geometry. That means a consistent design from concept to presentation to documentation, with less time spent rebuilding assets and more time spent designing. Explore each product to see exactly what is included.')
+   .replace('<title>Digital Design Supply | Digital design assets created by designers, for designers.</title>','<title>Digital Design Supply | Design Assets from Concept to Drafting</title>')
+   .replace('<meta name="description" content="Digital design assets created by designers, for designers.">','<meta name="description" content="Digital design assets created by designers, for designers. Coordinated 3D models, transparent images and CAD drawings support concept development, modeling, rendering and drafting.">');
+ }else{
+  raw=raw.replace('<span id="count" aria-live="polite"></span></div><div class="filters"','<span id="count" aria-live="polite"></span></div><p class="collection-intro">From concept to final drawing, explore coordinated models, images and drafting assets. See each product for its complete list of included formats.</p><div class="filters"');
+ }
  const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
  raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>');
  return sharing.decorate(raw,productId);
@@ -1405,6 +1431,13 @@ new (require('node:vm').Script)(analyticsScript());
 // Build each multi-megabyte page once for the startup assertions. The HTTP tests
 // below still exercise the real storefront handlers independently.
 const testHomeHtml=storefront(),testChairsHtml=storefront('chairs'),testSofasHtml=storefront('sofas');
+assert(testHomeHtml.includes('From first concept <em>to final drawing.</em>'));
+assert(testHomeHtml.includes('aria-label="The complete design workflow"'));
+assert(testHomeHtml.includes('One asset. Every stage of design.'));
+assert(testChairsHtml.includes('class="collection-intro"'));
+assert(testSofasHtml.includes('class="collection-intro"'));
+assert(!testChairsHtml.includes('aria-label="The complete design workflow"'));
+assert(!testSofasHtml.includes('aria-label="The complete design workflow"'));
 // Test every published item instead of checking hardcoded detail calls.
 for(const item of storefrontCatalog){
  const url=storeDomain+'/'+shopCollection(item)+'?product='+item.id;
