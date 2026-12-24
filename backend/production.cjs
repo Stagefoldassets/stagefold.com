@@ -812,18 +812,90 @@ function previewSvg(source,spec){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+spec.width+'" height="'+spec.height+'" viewBox="0 0 '+spec.width+' '+spec.height+'"><image width="'+spec.width+'" height="'+spec.height+'" href="'+source+'"/>'+spec.overlay+'</svg>';
 }
-const centralBrandCache=new Map();
-async function brandedPreview(id,storage,download,spec=BRANDED_PREVIEW[id]){
- const cached=centralBrandCache.get(id);
- if(cached&&cached.expires>Date.now())return cached.svg;
- const f=spec.source||CENTRAL_PREVIEWS[id],token=await storage([f]),body=await download(f,token),chunks=[];
- let size=0;
- for await(const chunk of Readable.fromWeb(body)){size+=chunk.length;if(size>f.size)throw Error('Catalog preview size mismatch');chunks.push(chunk)}
- if(size!==f.size)throw Error('Catalog preview size mismatch');
+// Public previews only: allowlisted file descriptors, never customer deliveries.
+const PUBLIC_PREVIEW_LIMIT=48*1024*1024;
+function publicPreviewReason(e){
+ const m=String(e?.message||'');
+ if(/^(Delivery file mismatch|Wrong delivery file|Catalog preview size mismatch|Catalog preview truncated)$/.test(m))return m;
+ const httpStatus=/^Dropbox (?:token exchange|metadata|download) failed HTTP ([0-9]{3})$/.exec(m);
+ if(httpStatus)return 'Dropbox HTTP '+httpStatus[1];
+ return e?.name==='TimeoutError'||e?.name==='AbortError'?'preview timeout':e?.name==='TypeError'?'preview transport or stream failure':'preview upstream or stream failure';
+}
+function createPublicPreviewCache(storage,download,{now=Date.now,wait=pause,ttl=3600000,maxStale=86400000,maxBytes=PUBLIC_PREVIEW_LIMIT,log=event}={}){
+ const entries=new Map(),pending=new Map(),cooldown=new Map(),queue=[];
+ let total=0,active=0;
+ const key=f=>[f.file,f.size,f.filename].join('|');
+ function remove(k){const old=entries.get(k);if(old){total-=old.bytes.length;entries.delete(k)}}
+ function schedule(fn){return new Promise((resolve,reject)=>{queue.push({fn,resolve,reject});pump()})}
+ function pump(){while(active<4&&queue.length){const job=queue.shift();active++;Promise.resolve().then(job.fn).then(job.resolve,job.reject).finally(()=>{active--;pump()})}}
+ async function read(f){
+  if(!Number.isSafeInteger(f.size)||f.size<=0||f.size>maxBytes||!/\.(?:jpg|jpeg|png|webp)$/i.test(f.filename))throw Error('Invalid public preview descriptor');
+  const token=await storage([f]),body=await download(f,token),chunks=[];
+  let size=0;
+  for await(const chunk of Readable.fromWeb(body)){size+=chunk.length;if(size>f.size)throw Error('Catalog preview size mismatch');chunks.push(chunk)}
+  if(size!==f.size)throw Error('Catalog preview truncated');
+  return Buffer.concat(chunks,size);
+ }
+ function refresh(f,k){
+  if(pending.has(k))return pending.get(k);
+  const task=schedule(async()=>{
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const bytes=await read(f);
+     remove(k);while(total+bytes.length>maxBytes&&entries.size)remove(entries.keys().next().value);
+     const entry={bytes,stored:now(),etag:'"'+crypto.createHash('sha256').update(bytes).digest('hex')+'"'};
+     entries.set(k,entry);total+=bytes.length;cooldown.delete(k);
+     if(attempt||previousFailure)log('public_preview_recovered',{preview:f.filename});
+     return entry;
+    }catch(e){
+     const reason=publicPreviewReason(e);
+     const permanent=/mismatch|wrong delivery file|Dropbox HTTP (?:400|401|403|404|409)/i.test(reason)||e.message==='Invalid public preview descriptor';
+     if(attempt===0&&!permanent){log('public_preview_retry',{preview:f.filename,reason});await wait(400);continue}
+     cooldown.set(k,now()+3000);log('public_preview_origin_failure',{preview:f.filename,reason});throw e;
+    }
+   }
+  });
+  const previousFailure=cooldown.has(k);
+  pending.set(k,task);task.then(()=>pending.delete(k),()=>pending.delete(k));return task;
+ }
+ async function get(f){
+  const k=key(f),cached=entries.get(k),age=cached?now()-cached.stored:Infinity;
+  if(cached&&age<=maxStale){
+   entries.delete(k);entries.set(k,cached);
+   if(age<=ttl)return {...cached,status:'HIT'};
+   if(!pending.has(k)&&now()>=(cooldown.get(k)||0))refresh(f,k).catch(()=>{});
+   return {...cached,status:'STALE'};
+  }
+  if(cached)remove(k);
+  if(!pending.has(k)&&now()<(cooldown.get(k)||0))throw Error('Preview origin temporarily unavailable');
+  const entry=await refresh(f,k);return {...entry,status:'MISS'};
+ }
+ return {get};
+}
+async function brandedPreview(id,cache,spec=BRANDED_PREVIEW[id]){
+ const f=spec.source||CENTRAL_PREVIEWS[id],entry=await cache.get(f);
  const mime=spec.source?'jpeg':'webp';
- const svg=previewSvg('data:image/'+mime+';base64,'+Buffer.concat(chunks).toString('base64'),spec);
- centralBrandCache.set(id,{svg,expires:Date.now()+3600000});
- return svg;
+ const svg=Buffer.from(previewSvg('data:image/'+mime+';base64,'+entry.bytes.toString('base64'),spec));
+ return {...entry,bytes:svg,etag:'"'+crypto.createHash('sha256').update(svg).digest('hex')+'"'};
+}
+function sendPublicPreview(req,res,entry,mime){
+ const h={...headers,'Cache-Control':entry.status==='STALE'?'public, max-age=60, stale-if-error=86400':'public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400','Content-Type':mime,'Content-Length':String(entry.bytes.length),'ETag':entry.etag,'X-Preview-Cache':entry.status};
+ if(mime.startsWith('image/svg+xml'))h['Content-Security-Policy']="default-src 'none'; img-src data:; sandbox";
+ if(req.headers['if-none-match']===entry.etag){delete h['Content-Length'];res.writeHead(304,h);return res.end()}
+ res.writeHead(200,h);return res.end(req.method==='HEAD'?undefined:entry.bytes);
+}
+function previewRecovery(){
+ const attempts=new WeakMap();
+ document.addEventListener('error',e=>{
+  const img=e.target;if(!(img instanceof HTMLImageElement))return;
+  let src;try{src=new URL(img.getAttribute('src'),location.href)}catch{return}
+  if(src.origin!==location.origin||!src.pathname.startsWith('/preview/'))return;
+  const n=attempts.get(img)||0;if(n>=3)return;
+  attempts.set(img,n+1);
+  setTimeout(()=>{if(!img.isConnected||img.complete&&img.naturalWidth>0)return;
+   src.searchParams.set('_preview_retry',String(n+1));img.src=src.href;
+  },[1200,4000,9000][n]);
+ },true);
 }
 
 const feedbackInvite=`<section class="shell" aria-labelledby="feedback-title" style="margin-block:36px"><div style="display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between;background:#17211e;color:white;border-radius:16px;padding:clamp(22px,4vw,48px)">
@@ -1189,7 +1261,7 @@ const sharing=require('./sharing.cjs').createSharing(storefrontCatalog,storeDoma
 function storefront(collection='',productId=null){
  const title=collection==='sofas'?'Sofas':'Chairs';
  const singular=title.toLowerCase().slice(0,-1);
- let raw=storeTemplate.replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'</head>')
+ let raw=storeTemplate.replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
  .replace('function initFilters(){',()=>[isChair,isSofa,shopCollection,groupShopItems,collectionCards,chairCollectionCard,sofaCollectionCard].map(f=>f.toString()).join('\n')+'\nconst collectionPage='+JSON.stringify(collection)+';\nfunction initFilters(){')
  .replace("catalog.filter(p=>p.active&&p.kind!=='bundle').map(p=>p[k])","catalog.filter(p=>p.active&&p.kind!=='bundle'&&(!collectionPage||shopCollection(p)===collectionPage)).map(p=>p[k])")
  .replace(".toLowerCase().includes(q)));$('count').textContent=list.length+' '+(list.length===1?'collection':'collections');",
@@ -1211,7 +1283,8 @@ const brandAssets=new Map(['dds-logo.svg','dds-logo-reverse.svg','dds-mark.svg']
  ['/'+file,fs.readFileSync(path.join(__dirname,'..',file))]
 ));
 function makeServer(deps={}){const call=deps.stripe||stripe,storage=deps.checkFiles||checkFiles,download=deps.openFile||openFile,isEnabled=deps.enabled||enabled,isConfigured=deps.configured||configured;
-return http.createServer(async(req,res)=>{let stage='request';try{const u=new URL(req.url,'http://localhost'),browser=cookie(req);
+const previewCache=createPublicPreviewCache(storage,download);
+const server=http.createServer(async(req,res)=>{let stage='request';try{const u=new URL(req.url,'http://localhost'),browser=cookie(req);
 const nextStore=storefrontRedirect(req,u);
 if(nextStore){res.writeHead(302,{...headers,Location:nextStore});return res.end()}
 if(req.method==='GET'&&brandAssets.has(u.pathname)){
@@ -1220,16 +1293,15 @@ if(req.method==='GET'&&brandAssets.has(u.pathname)){
 }
 if(sharing.serveArt(req,res,u.pathname))return;
 const sofaCropId=/^\/preview\/sofa-collection\/([a-z0-9-]+)\.svg$/.exec(u.pathname)?.[1];
-if(req.method==='GET'&&sofaCropId&&Object.hasOwn(SOFA_COLLECTION_CROPS,sofaCropId)){
- stage='public sofa collection thumbnail';const svg=await brandedPreview('sofa-collection:'+sofaCropId,storage,download,SOFA_COLLECTION_CROPS[sofaCropId]);res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src data:; sandbox"});return res.end(svg)}
+if(['GET','HEAD'].includes(req.method)&&sofaCropId&&Object.hasOwn(SOFA_COLLECTION_CROPS,sofaCropId)){
+ stage='public sofa collection thumbnail';return sendPublicPreview(req,res,await brandedPreview(sofaCropId,previewCache,SOFA_COLLECTION_CROPS[sofaCropId]),'image/svg+xml; charset=utf-8')}
 const brandedId=/^\/preview\/branded\/([a-z0-9-]+)\.svg$/.exec(u.pathname)?.[1];
-if(req.method==='GET'&&brandedId&&Object.hasOwn(BRANDED_PREVIEW,brandedId)){
- stage='public branded catalog preview';const svg=await brandedPreview(brandedId,storage,download);res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src data:; sandbox"});return res.end(svg)}
-if(req.method==='GET'&&/^\/preview\/catalog\/(gold|metal-bundle|marble)\.webp$/.test(u.pathname)){
- stage='public central catalog preview';const id=u.pathname.split('/').pop().slice(0,-5),f=CENTRAL_PREVIEWS[id==='metal-bundle'?'gold':id],token=await storage([f]),body=await download(f,token);
- res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/webp','Content-Length':String(f.size)});await pipeline(Readable.fromWeb(body),res);return}
-if(req.method==='GET'&&[...Object.keys(SOFA_ART),'/preview/amish-shaker-chair.jpg',CHAIR_LISTING.image,FLORAL_ARCHIVE_LISTING.image,WINGBACK_LISTING.image,CANE_LISTING.image,CLUB_LISTING.image,BENTWOOD_LISTING.image,BENTWOOD_LEGACY_URL,BENTWOOD_REAR_URL,BENTWOOD_CAD_URL].includes(u.pathname)){
- stage='public catalog preview';const f=SOFA_ART[u.pathname]||((u.pathname===BENTWOOD_LISTING.image||u.pathname===BENTWOOD_LEGACY_URL)?BENTWOOD_PREVIEW:u.pathname===BENTWOOD_REAR_URL?BENTWOOD_REAR_PREVIEW:u.pathname===BENTWOOD_CAD_URL?BENTWOOD_CAD_PREVIEW:u.pathname===CLUB_LISTING.image?CLUB_PREVIEW:u.pathname===CANE_LISTING.image?CANE_PREVIEW:u.pathname===WINGBACK_LISTING.image?WINGBACK_PREVIEW:u.pathname===FLORAL_ARCHIVE_LISTING.image?FLORAL_ARCHIVE_PREVIEW:CHAIR_PREVIEW),token=await storage([f]),body=await download(f,token);res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':f===BENTWOOD_CAD_PREVIEW?'image/png':'image/jpeg','Content-Length':String(f.size)});await pipeline(Readable.fromWeb(body),res);return}
+if(['GET','HEAD'].includes(req.method)&&brandedId&&Object.hasOwn(BRANDED_PREVIEW,brandedId)){
+ stage='public branded catalog preview';return sendPublicPreview(req,res,await brandedPreview(brandedId,previewCache),'image/svg+xml; charset=utf-8')}
+if(['GET','HEAD'].includes(req.method)&&/^\/preview\/catalog\/(gold|metal-bundle|marble)\.webp$/.test(u.pathname)){
+ stage='public central catalog preview';const id=u.pathname.split('/').pop().slice(0,-5),f=CENTRAL_PREVIEWS[id==='metal-bundle'?'gold':id];return sendPublicPreview(req,res,await previewCache.get(f),'image/webp')}
+if(['GET','HEAD'].includes(req.method)&&[...Object.keys(SOFA_ART),'/preview/amish-shaker-chair.jpg',CHAIR_LISTING.image,FLORAL_ARCHIVE_LISTING.image,WINGBACK_LISTING.image,CANE_LISTING.image,CLUB_LISTING.image,BENTWOOD_LISTING.image,BENTWOOD_LEGACY_URL,BENTWOOD_REAR_URL,BENTWOOD_CAD_URL].includes(u.pathname)){
+ stage='public catalog preview';const f=SOFA_ART[u.pathname]||((u.pathname===BENTWOOD_LISTING.image||u.pathname===BENTWOOD_LEGACY_URL)?BENTWOOD_PREVIEW:u.pathname===BENTWOOD_REAR_URL?BENTWOOD_REAR_PREVIEW:u.pathname===BENTWOOD_CAD_URL?BENTWOOD_CAD_PREVIEW:u.pathname===CLUB_LISTING.image?CLUB_PREVIEW:u.pathname===CANE_LISTING.image?CANE_PREVIEW:u.pathname===WINGBACK_LISTING.image?WINGBACK_PREVIEW:u.pathname===FLORAL_ARCHIVE_LISTING.image?FLORAL_ARCHIVE_PREVIEW:CHAIR_PREVIEW);return sendPublicPreview(req,res,await previewCache.get(f),f===BENTWOOD_CAD_PREVIEW?'image/png':'image/jpeg')}
 if(req.method==='POST'&&u.pathname==='/api/analytics')return receiveAnalytics(req,res);
 if(req.method==='GET'&&u.pathname==='/analytics-page.js'){res.writeHead(200,{...headers,'Content-Type':'application/javascript; charset=utf-8'});return res.end(analyticsScript())}
 if(req.method==='GET'&&u.pathname==='/healthz')return json(res,200,{status:'ok',mode:'production',configurationPresent:isConfigured(),checkoutEnabled:isEnabled(),analyticsAttributionVersion:2});
@@ -1287,8 +1359,39 @@ const index=u.searchParams.get('file');if(!/^(0|[1-9][0-9]*)$/.test(index||''))r
 stage='paid download metadata';const token=await storage([f]);stage='paid download content';const body=await download(f,token);
 res.writeHead(200,{...headers,'Content-Type':f.filename.endsWith('.png')?'image/png':'application/zip','Content-Disposition':'attachment; filename="'+customerFilename(f)+'"','Content-Length':String(f.size)});await pipeline(Readable.fromWeb(body),res);event('paid_download_completed',{order:orderRef(id),file:index});return}
 return json(res,404,{error:'Not found.'})
- }catch(e){const reason=/^(Stripe request failed: [0-9]{3}|Dropbox (token exchange|metadata|download) failed HTTP [0-9]{3}|Delivery file mismatch|Wrong delivery file|[A-Za-z ]+ transport failure)$/.test(e.message)?e.message:(e.name==='SyntaxError'?'invalid upstream response':'unexpected error');console.error('Stagefold request failed at '+stage+': '+reason);event('request_failure',{stage,reason});if(res.headersSent){res.destroy();return}if(stage.startsWith('paid download'))return page(res,502,'<h1>Download temporarily unavailable</h1><p>Your existing order can be retried without making another payment. Go back to your order page and select the download again.</p>');return json(res,502,{error:'Checkout or delivery is temporarily unavailable.'})}})}
+ }catch(e){const reason=/^(Stripe request failed: [0-9]{3}|Dropbox (token exchange|metadata|download) failed HTTP [0-9]{3}|Delivery file mismatch|Wrong delivery file|[A-Za-z ]+ transport failure)$/.test(e.message)?e.message:(e.name==='SyntaxError'?'invalid upstream response':'unexpected error');console.error('Stagefold request failed at '+stage+': '+reason);event('request_failure',{stage,reason});if(res.headersSent){res.destroy();return}if((stage.startsWith('public ')&&stage.includes('preview'))||stage==='public sofa collection thumbnail'){res.writeHead(503,{...headers,'Retry-After':'3','Content-Type':'text/plain; charset=utf-8'});return res.end('Preview temporarily unavailable. Please retry.')}if(stage.startsWith('paid download'))return page(res,502,'<h1>Download temporarily unavailable</h1><p>Your existing order can be retried without making another payment. Go back to your order page and select the download again.</p>');return json(res,502,{error:'Checkout or delivery is temporarily unavailable.'})}});
+ server.warmPublicPreviews=async()=>{
+  const files=[...new Map([SECTIONAL_REFERENCE,TUFTED_REFERENCE,SOFA_PREVIEW,CHAIR_PREVIEW,FLORAL_ARCHIVE_PREVIEW,WINGBACK_PREVIEW,CANE_PREVIEW,CLUB_PREVIEW,BENTWOOD_PREVIEW,...Object.values(CENTRAL_PREVIEWS),...Object.values(SOFA_ART),BENTWOOD_REAR_PREVIEW,BENTWOOD_CAD_PREVIEW].map(f=>[f.file,f])).values()];
+  let warmed=0;for(let i=0;i<files.length;i+=2){const results=await Promise.allSettled(files.slice(i,i+2).map(f=>previewCache.get(f)));warmed+=results.filter(r=>r.status==='fulfilled').length}
+  console.log('Public preview cache warmup: '+warmed+'/'+files.length+' verified images');
+ };
+ return server;
+}
 async function selfTest(){const assert=require('node:assert/strict');
+ // Cold-request coalescing, one retry, byte integrity, stale fallback, recovery and expiry.
+ {
+  let t=1000,reads=0,mode='transient';const events=[];
+  const f={file:'test-public-preview',filename:'preview.jpg',size:4};
+  const cache=createPublicPreviewCache(async()=>true,async()=>{reads++;
+   if(mode==='transient'&&reads===1)return new Response(Buffer.from([1])).body;
+   if(mode==='outage')throw Error('Dropbox download failed HTTP 503');
+   return new Response(Buffer.from(mode==='updated'?[4,3,2,1]:[1,2,3,4])).body;
+  },{now:()=>t,wait:async()=>{},ttl:10,maxStale:10000,maxBytes:64,log:(e)=>events.push(e)});
+  const pair=await Promise.all([cache.get(f),cache.get(f)]);
+  assert.equal(reads,2);assert.deepEqual(pair[0].bytes,Buffer.from([1,2,3,4]));assert.equal(pair[0].etag,pair[1].etag);
+  assert.equal((await cache.get(f)).status,'HIT');assert.equal(reads,2);
+  mode='outage';t+=11;
+  assert.equal((await cache.get(f)).status,'STALE');
+  for(let i=0;i<20&&!events.includes('public_preview_origin_failure');i++)await new Promise(r=>setImmediate(r));assert(events.includes('public_preview_origin_failure'));
+  assert.deepEqual((await cache.get(f)).bytes,Buffer.from([1,2,3,4]));
+  mode='updated';t+=3001;assert.equal((await cache.get(f)).status,'STALE');
+  for(let i=0;i<20&&(await cache.get(f)).status!=='HIT';i++)await new Promise(r=>setImmediate(r));assert.deepEqual((await cache.get(f)).bytes,Buffer.from([4,3,2,1]));assert.equal((await cache.get(f)).status,'HIT');
+  assert(events.includes('public_preview_recovered'));t+=10001;mode='outage';await assert.rejects(cache.get(f));
+  let denied=0;const mismatch=createPublicPreviewCache(async()=>{denied++;throw Error('Delivery file mismatch')},async()=>{throw Error('unexpected download')},{wait:async()=>{},log:()=>{}});
+  await assert.rejects(mismatch.get(f),/Delivery file mismatch/);assert.equal(denied,1);
+  console.log('Public preview cache retry, coalescing, stale fallback, expiry and recovery tests passed');
+ }
+
 assert.equal(normalizeTraffic({utm_source:'Instagram',utm_medium:'organic',utm_campaign:'shaker_chair',referrer:'internal'},attributionCampaigns).utm_campaign,'shaker-chair');
 assert.deepEqual(normalizeTraffic({utm_source:'joe@example.com',utm_medium:'private',utm_campaign:'joe@example.com',referrer:'https://secret.example/path'},attributionCampaigns),{traffic_source:'other-tagged',utm_source:null,utm_medium:null,utm_campaign:null,referrer:null});
 assert.equal(normalizeTraffic({referrer:'pinterest'},attributionCampaigns).traffic_source,'pinterest');
@@ -1511,7 +1614,11 @@ for(const name of ['Chairs','Sofas']){
   assert(body.includes('<h1>'+name+'</h1>'));assert(body.includes('const collectionPage="'+name.toLowerCase()+'";'));
  }
 }
-const homeResponse=await fetch(base+'/');assert.equal(homeResponse.status,200);assert((await homeResponse.text()).includes('const collectionPage="";'));
+const homeResponse=await fetch(base+'/');assert.equal(homeResponse.status,200);const recoveryHtml=await homeResponse.text();assert(recoveryHtml.includes('const collectionPage="";'));assert(recoveryHtml.includes('_preview_retry'));
+const firstPreview=await fetch(base+SOFA_LISTING.image);assert.equal(firstPreview.status,200);const firstBytes=Buffer.from(await firstPreview.arrayBuffer());const cacheEtag=firstPreview.headers.get('etag');
+const secondPreview=await fetch(base+SOFA_LISTING.image+'?retry=1');assert.equal(secondPreview.headers.get('x-preview-cache'),'HIT');assert.deepEqual(Buffer.from(await secondPreview.arrayBuffer()),firstBytes);
+assert.equal((await fetch(base+SOFA_LISTING.image,{headers:{'If-None-Match':cacheEtag}})).status,304);
+const headPreview=await fetch(base+SOFA_LISTING.image,{method:'HEAD'});assert.equal(headPreview.status,200);assert.equal(headPreview.headers.get('content-length'),String(firstBytes.length));
 for(const item of [CARAMEL_LISTING,CHAIR_LISTING,SOFA_LISTING,{id:'sample'},{id:'metal-bundle'}]){
  const url='/'+shopCollection(item)+'?product='+item.id;
  const page=await (await fetch(base+url+'&utm_source=facebook')).text();
@@ -1543,7 +1650,7 @@ for(const p of sofas){
  const svg=await response.text();assert(svg.includes('viewBox="'+SOFA_COLLECTION_CROPS[p.id].crop.join(' ')+'"'));assert(svg.includes('xlink:href="data:image/jpeg;base64,'));
 }
 assert.equal((await fetch(base+'/preview/sofa-collection/other.svg')).status,404);
-centralBrandCache.clear();
+// All public preview requests share the per-server verified raw byte cache.
 for(const id of ['gold','metal-bundle','marble']){const r=await fetch(base+'/preview/catalog/'+id+'.webp');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/webp');assert.equal((await r.arrayBuffer()).byteLength,CENTRAL_PREVIEWS[id==='metal-bundle'?'gold':id].size)};assert.equal((await fetch(base+'/preview/catalog/other.webp')).status,404);for(const preview of ['london','railings','sample']){const r=await fetch(base+'/preview/branded/'+preview+'.svg');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/svg+xml; charset=utf-8');assert((await r.text()).includes('DIGITAL DESIGN SUPPLY'))}const ret=await fetch(base+'/checkout/return?session_id='+id,{headers});assert.equal(ret.status,200);const html=await ret.text();assert(html.includes('Digital_Design_Supply_Floral_Wallpaper_Part_2.zip'));assert(!html.includes('Stagefold_Floral_Wallpaper_Part_2.zip'));assert(html.includes('/recover#'));const recovered=await fetch(base+'/checkout/return?session_id='+id,{headers:{cookie:'sf_recovery='+token}});assert.equal(recovered.status,200);assert.equal((await fetch(base+'/checkout/return?session_id='+id,{headers:{cookie:'sf_recovery='+signRecovery('cs_live_other',exp)}})).status,403);assert.equal((await fetch(base+'/checkout/return?session_id='+id,{headers:{cookie:'sf_prod='+'b'.repeat(64)}})).status,403);assert.equal((await fetch(base+'/download?session_id='+id+'&file=999',{headers})).status,404)}finally{await new Promise(r=>server.close(r))}const sampleSession={...s,amount_total:0,metadata:{...s.metadata,items:'sample'},payment_status:'no_payment_required',payment_intent:null};const sampleLines={has_more:false,data:[{price:{id:sample.price},quantity:1,amount_total:0}]};const fixture=Buffer.alloc(sample.files[0].size);fixture.writeUInt32LE(0x04034b50);let reads=0;const fixtureServer=makeServer({configured:()=>true,enabled:()=>false,stripe:async(m,p)=>p.includes('/line_items')?sampleLines:sampleSession,checkFiles:async()=>true,openFile:async(f)=>{assert.equal(f.file,sample.files[0].file);reads++;return new Response(fixture).body}});await new Promise(r=>fixtureServer.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+fixtureServer.address().port+'/download?session_id='+id+'&file=0';assert.equal((await fetch(url)).status,403);assert.equal(reads,0);const response=await fetch(url,{headers:{cookie:'sf_prod='+browser}});assert.equal(response.status,200);assert.equal(response.headers.get('content-disposition'),'attachment; filename="Digital_Design_Supply_Free_Sample.zip"');assert.equal(response.headers.get('content-length'),String(fixture.length));assert.deepEqual(Buffer.from(await response.arrayBuffer()),fixture);assert.equal(reads,1);const direct=await fetch('http://127.0.0.1:'+fixtureServer.address().port+'/free-sample?file=999&product=floral');assert.equal(direct.status,200);assert.equal(direct.headers.get('content-disposition'),'attachment; filename="Digital_Design_Supply_Free_Sample.zip"');assert.deepEqual(Buffer.from(await direct.arrayBuffer()),fixture);assert.equal(reads,2)}finally{await new Promise(r=>fixtureServer.close(r))}const wb=PRODUCTS[WINGBACK_LISTING.id], wbSession={...s,amount_total:wb.amount,metadata:{...s.metadata,items:wb.id},payment_intent:{...s.payment_intent,amount_received:wb.amount}},wbLines={has_more:false,data:[{price:{id:wb.price},quantity:1,amount_total:wb.amount}]};const wbFixture=Buffer.alloc(wb.files[0].size);wbFixture.writeUInt32LE(0x04034b50);let wbReads=0;const wbServer=makeServer({configured:()=>true,enabled:()=>false,stripe:async(m,p)=>p.includes('/line_items')?wbLines:wbSession,checkFiles:async()=>true,openFile:async f=>{assert.equal(f.file,wb.files[0].file);wbReads++;return new Response(wbFixture).body}});await new Promise(r=>wbServer.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+wbServer.address().port+'/download?session_id='+id+'&file=0';assert.equal((await fetch(url)).status,403);assert.equal(wbReads,0);const response=await fetch(url,{headers:{cookie:'sf_prod='+browser}});assert.equal(response.status,200);assert.equal(response.headers.get('content-length'),String(wbFixture.length));assert.deepEqual(Buffer.from(await response.arrayBuffer()),wbFixture);assert.equal(wbReads,1)}finally{await new Promise(r=>wbServer.close(r))}console.log('Wingback mocked paid download and anonymous denial verified');const originalFetch=globalThis.fetch;try{let attempts=0;globalThis.fetch=async()=>{attempts++;return new Response('',{status:attempts===1?503:200})};assert.equal((await upstream('test','https://example.invalid',{})).status,200);assert.equal(attempts,2);attempts=0;globalThis.fetch=async()=>{attempts++;return new Response('',{status:403})};assert.equal((await upstream('test','https://example.invalid',{})).status,403);assert.equal(attempts,1)}finally{globalThis.fetch=originalFetch}console.log('Transient upstream retry and authorization denial tests passed');console.log('Mock authorized download byte-for-byte verified; unauthorized request denied before storage access');console.log('Production checkout mocked security tests passed: '+Object.keys(PRODUCTS).length+' prices, '+uniqueFiles(Object.values(PRODUCTS)).length+' files, bundles, free order, paid/unpaid, wrong browser, expired order and invalid file index (no real payments or downloads).')}
 // Verify the published formats against the ZIP directory without extracting customer files.
 async function auditChair(token,listing=CHAIR_LISTING,preview=CHAIR_PREVIEW){
@@ -1581,6 +1688,6 @@ auditChair(token,CLUB_LISTING,CLUB_PREVIEW).catch(()=>console.error('Club chair 
 console.log('Stagefold catalog startup audit: '+uniqueFiles(items).length+' private file content signatures verified (first eight bytes only)');
 const base='http://127.0.0.1:'+(Number(process.env.PORT)||10000);const health=await (await fetch(base+'/healthz')).json();const denial=await fetch(base+'/download?session_id=cs_live_invalid&file=0');console.log('Stagefold running server audit: production checkout enabled='+String(health.checkoutEnabled===true)+'; anonymous download HTTP '+denial.status);
 }catch(e){console.error('Stagefold full catalog startup audit failed: '+(/^(Dropbox (token exchange|metadata|content read) failed HTTP [0-9]{3}|Delivery file mismatch|File identity mismatch|File signature mismatch|Stripe configuration mismatch|Stripe request failed: [0-9]{3})$/.test(e.message)?e.message:'network or response error'))}}
-if(require.main===module){if(process.argv.includes('--self-test'))selfTest().catch(e=>{console.error(e);process.exitCode=1});else{makeServer().listen(Number(process.env.PORT)||10000,'0.0.0.0');auditDelivery();loadAnalyticsGeo();const geoTimer=setInterval(loadAnalyticsGeo,3600000);geoTimer.unref()}}
+if(require.main===module){if(process.argv.includes('--self-test'))selfTest().catch(e=>{console.error(e);process.exitCode=1});else{const server=makeServer().listen(Number(process.env.PORT)||10000,'0.0.0.0');auditDelivery().finally(()=>server.warmPublicPreviews().catch(()=>console.warn('Public preview cache warmup failed')));loadAnalyticsGeo();const geoTimer=setInterval(loadAnalyticsGeo,3600000);geoTimer.unref()}}
 
 
