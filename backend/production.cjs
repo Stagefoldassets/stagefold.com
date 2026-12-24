@@ -798,13 +798,22 @@ const BRANDED_PREVIEW=Object.freeze({
  'sample':{width:1000,height:563,overlay:'<rect x="23" y="40" width="450" height="42" fill="#e9e4d8"/><text x="35" y="70" font-family="Arial,sans-serif" font-weight="700" font-size="19" letter-spacing="4" fill="#273f3b">DIGITAL DESIGN SUPPLY</text>'},
  'floral-archive':{source:FLORAL_ARCHIVE_PREVIEW,width:2000,height:2913,overlay:'<rect x="42" y="27" width="1880" height="68" fill="#f3efe6"/><text x="58" y="88" font-family="Arial,sans-serif" font-weight="700" font-size="55" fill="#1d3334">DIGITAL DESIGN SUPPLY / FLORAL WALLPAPERS</text>'}
 });
+// Dedicated, pre-framed collection thumbnails: no viewport/container units or clipped HTML images.
+const SOFA_COLLECTION_CROPS=Object.freeze({
+ [SECTIONAL_LISTING.id]:{source:SECTIONAL_REFERENCE,width:2400,height:1920,crop:[72,692,1228,614]},
+ [TUFTED_LISTING.id]:{source:TUFTED_REFERENCE,width:2400,height:1920,crop:[1337,466,368,184]},
+ [SOFA_LISTING.id]:{source:SOFA_PREVIEW,width:2400,height:1920,crop:[1337,466,368,184]}
+});
 function previewSvg(source,spec){
  if(!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(source))throw Error('Invalid public catalog art');
+ if(spec.crop){
+  const [x,y,w,h]=spec.crop;
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+w+'" height="'+h+'" viewBox="'+[x,y,w,h].join(' ')+'"><image width="'+spec.width+'" height="'+spec.height+'" xlink:href="'+source+'"/></svg>';
+ }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+spec.width+'" height="'+spec.height+'" viewBox="0 0 '+spec.width+' '+spec.height+'"><image width="'+spec.width+'" height="'+spec.height+'" href="'+source+'"/>'+spec.overlay+'</svg>';
 }
 const centralBrandCache=new Map();
-async function brandedPreview(id,storage,download){
- const spec=BRANDED_PREVIEW[id];
+async function brandedPreview(id,storage,download,spec=BRANDED_PREVIEW[id]){
  const cached=centralBrandCache.get(id);
  if(cached&&cached.expires>Date.now())return cached.svg;
  const f=spec.source||CENTRAL_PREVIEWS[id],token=await storage([f]),body=await download(f,token),chunks=[];
@@ -1089,7 +1098,8 @@ function collectionCards(groups){
 function sofaCollectionCard(sofas){
  const count=sofas.length, label=count+' individual '+(count===1?'sofa':'sofas');
  const columns=Math.ceil(count/2);
- const tiles=sofas.map(p=>'<div class="sofa-tile" data-sofa="'+esc(p.id)+'"><div class="sofa-front"><img loading="lazy" src="'+esc(image(p))+'" alt="" title="'+esc(p.name)+'"></div></div>').join('');
+ const cropped=['stone-gray-cloud-sectional-with-ottoman','cognac-tufted-mid-century-sofa','cognac-leather-rolled-arm-sofa'];
+ const tiles=sofas.map(p=>'<div class="sofa-tile" data-sofa="'+esc(p.id)+'"><img src="'+esc(cropped.includes(p.id)?'/preview/sofa-collection/'+p.id+'.svg?v=1':image(p))+'" alt="" title="'+esc(p.name)+'"></div>').join('');
  return '<a class="product sofas-collection" href="/sofas" aria-label="Browse Sofas collection, '+label+'">'+
   '<div class="image sofas-collection-art" aria-hidden="true" style="--sofa-columns:'+columns+'">'+tiles+'</div>'+
   '<div class="cardbody"><div class="tag">Furniture</div><div class="prodmeta"><h3>Sofas</h3></div><div class="sub">'+label+'</div><div class="card-actions"><span class="mini primary">View collection <span aria-hidden="true">→</span></span></div></div></a>';
@@ -1105,13 +1115,9 @@ function chairCollectionCard(chairs){
 }
 const collectionStyle=`<style>
 .sofas-collection .sofas-collection-art{display:grid;grid-template-columns:repeat(var(--sofa-columns),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;padding:10px;background:#f3eee7}
-.sofa-tile{display:grid;place-items:center;container-type:size;background:white;overflow:hidden}
-.sofa-front{width:min(100%,200cqh);aspect-ratio:2;position:relative;overflow:hidden}
-/* Front view on both 2400 x 1920 sofa sheets: 368 x 184 at (1337,466). */
-.sofas-collection .sofa-front img{position:absolute;max-width:none;width:652.174%;height:auto;left:-363.315%;top:-253.261%;transform:none!important}
-/* Show the entire L and ottoman from the perspective panel of the sectional sheet. */
+.sofa-tile{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;background:white;overflow:hidden}
+.sofas-collection .sofa-tile img{display:block;position:static;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform:none!important}
 .sofas-collection .sofa-tile:first-child:nth-last-child(3){grid-column:1/-1}
-.sofas-collection .sofa-tile[data-sofa="stone-gray-cloud-sectional-with-ottoman"] .sofa-front img{width:195.44%;left:-5.863%;top:-112.622%}
 @media(max-width:760px){.sofas-collection .sofas-collection-art{padding:6px;gap:4px}}
 .chairs-collection .chairs-collection-art{display:grid;grid-template-rows:repeat(var(--chair-rows),minmax(0,1fr));align-items:stretch;gap:5px;padding:10px;background:#f3eee7}
 .chairs-collection-row{display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;min-width:0}
@@ -1213,6 +1219,9 @@ if(req.method==='GET'&&brandAssets.has(u.pathname)){
  return res.end(brandAssets.get(u.pathname));
 }
 if(sharing.serveArt(req,res,u.pathname))return;
+const sofaCropId=/^\/preview\/sofa-collection\/([a-z0-9-]+)\.svg$/.exec(u.pathname)?.[1];
+if(req.method==='GET'&&sofaCropId&&Object.hasOwn(SOFA_COLLECTION_CROPS,sofaCropId)){
+ stage='public sofa collection thumbnail';const svg=await brandedPreview('sofa-collection:'+sofaCropId,storage,download,SOFA_COLLECTION_CROPS[sofaCropId]);res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src data:; sandbox"});return res.end(svg)}
 const brandedId=/^\/preview\/branded\/([a-z0-9-]+)\.svg$/.exec(u.pathname)?.[1];
 if(req.method==='GET'&&brandedId&&Object.hasOwn(BRANDED_PREVIEW,brandedId)){
  stage='public branded catalog preview';const svg=await brandedPreview(brandedId,storage,download);res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src data:; sandbox"});return res.end(svg)}
@@ -1346,7 +1355,8 @@ for(const {id,items} of groupsHome.groups){
 const sofaCard=require('node:vm').runInNewContext('('+sofaCollectionCard.toString()+')(sofas)',{sofas,esc:String,image:p=>p.image});
 assert(sofaCard.includes('href="/sofas"'));assert(sofaCard.includes('3 individual sofas'));assert(!sofaCard.includes('data-add'));
 assert.equal((sofaCard.match(/data-sofa=/g)||[]).length,sofas.length);
-for(const p of sofas)assert(sofaCard.includes(p.image));
+for(const p of sofas)assert(sofaCard.includes('/preview/sofa-collection/'+p.id+'.svg?v=1'));
+assert(!sofaCard.includes('loading="lazy"'));assert(!sofaCard.includes('sofa-front'));
 const card=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs,esc:String,image:p=>p.image});
 assert(card.includes('href="/chairs"'));assert(card.includes(chairs.length+' individual chairs'));assert(!card.includes('data-add'));assert.equal((card.match(/class="chairs-collection-tile" data-chair=/g)||[]).length,chairs.length);for(const p of chairs)assert(card.includes(p.image));const largerCard=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs:[...chairs,{...chairs[0],id:'new-chair',name:'New chair',image:'/preview/new-chair.jpg'}],esc:String,image:p=>p.image});assert.equal((largerCard.match(/class="chairs-collection-tile" data-chair=/g)||[]).length,chairs.length+1);assert(largerCard.includes('/preview/new-chair.jpg'));
 assert(testHomeHtml.includes('const collectionPage="";'));
@@ -1528,6 +1538,11 @@ for (const chair of chairs.filter(p=>Object.hasOwn(BRANDED_PREVIEW,p.id))){
  const image=await r.text();assert(image.includes('DIGITAL DESIGN SUPPLY'));assert(image.includes('data:image/jpeg;base64,'));
 }
 assert.equal((await fetch(base+'/preview/branded/other.svg')).status,404);
+for(const p of sofas){
+ const response=await fetch(base+'/preview/sofa-collection/'+p.id+'.svg?v=1');assert.equal(response.status,200);assert(response.headers.get('content-type').startsWith('image/svg+xml'));
+ const svg=await response.text();assert(svg.includes('viewBox="'+SOFA_COLLECTION_CROPS[p.id].crop.join(' ')+'"'));assert(svg.includes('xlink:href="data:image/jpeg;base64,'));
+}
+assert.equal((await fetch(base+'/preview/sofa-collection/other.svg')).status,404);
 centralBrandCache.clear();
 for(const id of ['gold','metal-bundle','marble']){const r=await fetch(base+'/preview/catalog/'+id+'.webp');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/webp');assert.equal((await r.arrayBuffer()).byteLength,CENTRAL_PREVIEWS[id==='metal-bundle'?'gold':id].size)};assert.equal((await fetch(base+'/preview/catalog/other.webp')).status,404);for(const preview of ['london','railings','sample']){const r=await fetch(base+'/preview/branded/'+preview+'.svg');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/svg+xml; charset=utf-8');assert((await r.text()).includes('DIGITAL DESIGN SUPPLY'))}const ret=await fetch(base+'/checkout/return?session_id='+id,{headers});assert.equal(ret.status,200);const html=await ret.text();assert(html.includes('Digital_Design_Supply_Floral_Wallpaper_Part_2.zip'));assert(!html.includes('Stagefold_Floral_Wallpaper_Part_2.zip'));assert(html.includes('/recover#'));const recovered=await fetch(base+'/checkout/return?session_id='+id,{headers:{cookie:'sf_recovery='+token}});assert.equal(recovered.status,200);assert.equal((await fetch(base+'/checkout/return?session_id='+id,{headers:{cookie:'sf_recovery='+signRecovery('cs_live_other',exp)}})).status,403);assert.equal((await fetch(base+'/checkout/return?session_id='+id,{headers:{cookie:'sf_prod='+'b'.repeat(64)}})).status,403);assert.equal((await fetch(base+'/download?session_id='+id+'&file=999',{headers})).status,404)}finally{await new Promise(r=>server.close(r))}const sampleSession={...s,amount_total:0,metadata:{...s.metadata,items:'sample'},payment_status:'no_payment_required',payment_intent:null};const sampleLines={has_more:false,data:[{price:{id:sample.price},quantity:1,amount_total:0}]};const fixture=Buffer.alloc(sample.files[0].size);fixture.writeUInt32LE(0x04034b50);let reads=0;const fixtureServer=makeServer({configured:()=>true,enabled:()=>false,stripe:async(m,p)=>p.includes('/line_items')?sampleLines:sampleSession,checkFiles:async()=>true,openFile:async(f)=>{assert.equal(f.file,sample.files[0].file);reads++;return new Response(fixture).body}});await new Promise(r=>fixtureServer.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+fixtureServer.address().port+'/download?session_id='+id+'&file=0';assert.equal((await fetch(url)).status,403);assert.equal(reads,0);const response=await fetch(url,{headers:{cookie:'sf_prod='+browser}});assert.equal(response.status,200);assert.equal(response.headers.get('content-disposition'),'attachment; filename="Digital_Design_Supply_Free_Sample.zip"');assert.equal(response.headers.get('content-length'),String(fixture.length));assert.deepEqual(Buffer.from(await response.arrayBuffer()),fixture);assert.equal(reads,1);const direct=await fetch('http://127.0.0.1:'+fixtureServer.address().port+'/free-sample?file=999&product=floral');assert.equal(direct.status,200);assert.equal(direct.headers.get('content-disposition'),'attachment; filename="Digital_Design_Supply_Free_Sample.zip"');assert.deepEqual(Buffer.from(await direct.arrayBuffer()),fixture);assert.equal(reads,2)}finally{await new Promise(r=>fixtureServer.close(r))}const wb=PRODUCTS[WINGBACK_LISTING.id], wbSession={...s,amount_total:wb.amount,metadata:{...s.metadata,items:wb.id},payment_intent:{...s.payment_intent,amount_received:wb.amount}},wbLines={has_more:false,data:[{price:{id:wb.price},quantity:1,amount_total:wb.amount}]};const wbFixture=Buffer.alloc(wb.files[0].size);wbFixture.writeUInt32LE(0x04034b50);let wbReads=0;const wbServer=makeServer({configured:()=>true,enabled:()=>false,stripe:async(m,p)=>p.includes('/line_items')?wbLines:wbSession,checkFiles:async()=>true,openFile:async f=>{assert.equal(f.file,wb.files[0].file);wbReads++;return new Response(wbFixture).body}});await new Promise(r=>wbServer.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+wbServer.address().port+'/download?session_id='+id+'&file=0';assert.equal((await fetch(url)).status,403);assert.equal(wbReads,0);const response=await fetch(url,{headers:{cookie:'sf_prod='+browser}});assert.equal(response.status,200);assert.equal(response.headers.get('content-length'),String(wbFixture.length));assert.deepEqual(Buffer.from(await response.arrayBuffer()),wbFixture);assert.equal(wbReads,1)}finally{await new Promise(r=>wbServer.close(r))}console.log('Wingback mocked paid download and anonymous denial verified');const originalFetch=globalThis.fetch;try{let attempts=0;globalThis.fetch=async()=>{attempts++;return new Response('',{status:attempts===1?503:200})};assert.equal((await upstream('test','https://example.invalid',{})).status,200);assert.equal(attempts,2);attempts=0;globalThis.fetch=async()=>{attempts++;return new Response('',{status:403})};assert.equal((await upstream('test','https://example.invalid',{})).status,403);assert.equal(attempts,1)}finally{globalThis.fetch=originalFetch}console.log('Transient upstream retry and authorization denial tests passed');console.log('Mock authorized download byte-for-byte verified; unauthorized request denied before storage access');console.log('Production checkout mocked security tests passed: '+Object.keys(PRODUCTS).length+' prices, '+uniqueFiles(Object.values(PRODUCTS)).length+' files, bundles, free order, paid/unpaid, wrong browser, expired order and invalid file index (no real payments or downloads).')}
 // Verify the published formats against the ZIP directory without extracting customer files.
