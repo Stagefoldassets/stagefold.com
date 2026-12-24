@@ -7,38 +7,38 @@ const ACCOUNT='acct_1UnC0ACHLflCsYNH';
 const FLORAL_ARCHIVE_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA79g","filename":"Stagefold_Floral_Collection_Catalog.jpg","size":4170157});
 const FLORAL_ARCHIVE_LISTING=Object.freeze({"id":"floral-archive","name":"The Floral Archive","era":"Mixed historical styles","category":"Wallpaper","material":"Pattern","price":9,"image":"/preview/floral-archive.jpg","desc":"24 small-scale floral wallpaper designs, from subdued botanical patterns to colorful chintz. Price $9.00 USD. Includes 24 × 120 inch panels, upscaled 300-DPI PNGs (7,200 × 36,000 px), simplified scalable vector SVGs, raster-backed SVGs, original artwork and horizontal repeat previews. Delivered in 12 ZIP volumes (approximately 1.06 GB total). Print proof recommended for close-view applications.","kind":"collection","members":[],"active":true});
 const CHAIR_PREVIEW=Object.freeze({file:'id:PVbe0j3d8MEAAAAAAAA8jg',filename:'Amish_Shaker_Chair_Review.jpg',size:557052});
-const CHAIR_LISTING=Object.freeze({"id":"amish-shaker-chair","name":"Amish Shaker Chair","era":"Shaker","category":"Furniture","material":"Wood and rush","price":2.99,"image":"/preview/amish-shaker-chair-v2.jpg","desc":"A single 3D ladder-back chair with curved slats, turned posts and a woven rush seat. Open the native SketchUp (.skp) or Blender (.blend) model, or import FBX, COLLADA (.dae) or OBJ with its MTL file. The 18.8 MB ZIP also includes JPG and PNG textures and views, SketchUp Ruby scripts (.rb), JSON data and a TXT guide.","kind":"collection","members":[],"active":true});
+const CHAIR_LISTING=Object.freeze({"id":"amish-shaker-chair","name":"Amish Shaker Chair","era":"Shaker","category":"Furniture","room":"Dining","material":"Wood and rush","price":2.99,"image":"/preview/amish-shaker-chair-v2.jpg","desc":"A single 3D ladder-back chair with curved slats, turned posts and a woven rush seat. Open the native SketchUp (.skp) or Blender (.blend) model, or import FBX, COLLADA (.dae) or OBJ with its MTL file. The 18.8 MB ZIP also includes JPG and PNG textures and views, SketchUp Ruby scripts (.rb), JSON data and a TXT guide.","kind":"collection","members":[],"active":true});
 const WINGBACK_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA81w","filename":"Burgundy_Wingback_Review.jpg","size":839080});
-const WINGBACK_LISTING=Object.freeze({"id":"burgundy-wingback-chair","name":"Burgundy Rolling Wingback Chair","era":"Traditional","category":"Furniture","material":"Burgundy leather and wood","price":2.99,"image":"/preview/burgundy-wingback-chair.jpg","desc":"A detailed burgundy tufted rolling wingback chair for scenic design, visualization and drafting. The 41.1 MB ZIP includes native SketchUp (.skp), Blender (.blend), GLB, FBX, two COLLADA (.dae) models, OBJ and MTL; a DXF with front, rear, side and top views; transparent PNG views, seven material textures, Ruby helpers, JSON data and a TXT guide. Approximate original model dimensions: 29.2 × 29.0 × 46.4 inches.","kind":"collection","members":[],"active":true});
+const WINGBACK_LISTING=Object.freeze({"id":"burgundy-wingback-chair","name":"Burgundy Rolling Wingback Chair","era":"Traditional","category":"Furniture","room":"Office","material":"Burgundy leather and wood","price":2.99,"image":"/preview/burgundy-wingback-chair.jpg","desc":"A detailed burgundy tufted rolling wingback chair for scenic design, visualization and drafting. The 41.1 MB ZIP includes native SketchUp (.skp), Blender (.blend), GLB, FBX, two COLLADA (.dae) models, OBJ and MTL; a DXF with front, rear, side and top views; transparent PNG views, seven material textures, Ruby helpers, JSON data and a TXT guide. Approximate original model dimensions: 29.2 × 29.0 × 46.4 inches.","kind":"collection","members":[],"active":true});
 const CLUB_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9Xw","filename":"Cognac_Club_Chair_Reference.jpg","size":810278});
 const SOFA_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9jQ","filename":"Cognac_Sofa_Reference.jpg","size":683231});
 const SOFA_VIEWS_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9ig","filename":"Cognac_Sofa_Views.jpg","size":524772});
 const SOFA_CAD_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9iA","filename":"Cognac_Sofa_CAD.jpg","size":373312});
-const SOFA_LISTING=Object.freeze({"id":"cognac-leather-rolled-arm-sofa","name":"Cognac Leather Rolled-Arm Sofa","era":"Traditional","category":"Furniture","material":"Cognac leather, antique brass and dark walnut","price":2.99,"image":"/preview/cognac-sofa-reference.jpg","desc":"A seven-foot cognac leather couch with three cushions, a curved back, pleated rolled arms, brass nailheads and dark walnut feet. The matching Cognac Leather Rolled-Arm Club Chair is sold separately. Includes SketchUp, Blender, FBX, textured OBJ, four-view DXF, five transparent PNGs, STL and 3MF. Overall size 84″ W × 37″ D × 38″ H.","kind":"collection","members":[],"active":true});
+const SOFA_LISTING=Object.freeze({"id":"cognac-leather-rolled-arm-sofa","name":"Cognac Leather Rolled-Arm Sofa","era":"Traditional","category":"Furniture","room":"Living Room","material":"Cognac leather, antique brass and dark walnut","price":2.99,"image":"/preview/cognac-sofa-reference.jpg","desc":"A seven-foot cognac leather couch with three cushions, a curved back, pleated rolled arms, brass nailheads and dark walnut feet. The matching Cognac Leather Rolled-Arm Club Chair is sold separately. Includes SketchUp, Blender, FBX, textured OBJ, four-view DXF, five transparent PNGs, STL and 3MF. Overall size 84″ W × 37″ D × 38″ H.","kind":"collection","members":[],"active":true});
 const SECTIONAL_REFERENCE=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9ow","filename":"Stone_Gray_Cloud_Sectional_Reference.jpg","size":787771});
 const SECTIONAL_VIEWS=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9og","filename":"Stone_Gray_Cloud_Sectional_Views.jpg","size":758990});
 const SECTIONAL_CAD=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9pA","filename":"Stone_Gray_Cloud_Sectional_CAD.jpg","size":359601});
-const SECTIONAL_LISTING=Object.freeze({"id":"stone-gray-cloud-sectional-with-ottoman","name":"Stone Gray Cloud Sectional with Ottoman","era":"Contemporary","category":"Furniture","material":"Stone gray chenille and black wood","price":2.99,"image":"/preview/stone-gray-cloud-sectional-reference.jpg","desc":"A six-seat modular sofa in stone gray chenille with a left return, pillow arms and a movable ottoman. Includes SketchUp, Blender, FBX, textured OBJ, a four-view DXF, nine transparent PNGs, STL and 3MF. Model size 132″ W × 103.2″ D × 42″ H.","kind":"collection","members":[],"active":true});
+const SECTIONAL_LISTING=Object.freeze({"id":"stone-gray-cloud-sectional-with-ottoman","name":"Stone Gray Cloud Sectional with Ottoman","era":"Contemporary","category":"Furniture","room":"Living Room","material":"Stone gray chenille and black wood","price":2.99,"image":"/preview/stone-gray-cloud-sectional-reference.jpg","desc":"A six-seat modular sofa in stone gray chenille with a left return, pillow arms and a movable ottoman. Includes SketchUp, Blender, FBX, textured OBJ, a four-view DXF, nine transparent PNGs, STL and 3MF. Model size 132″ W × 103.2″ D × 42″ H.","kind":"collection","members":[],"active":true});
 const TUFTED_REFERENCE=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9jg","filename":"Cognac_Tufted_Sofa_Reference.jpg","size":551325});
 const TUFTED_VIEWS=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9jw","filename":"Cognac_Tufted_Sofa_Views.jpg","size":609174});
 const TUFTED_CAD=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9kA","filename":"Cognac_Tufted_Sofa_CAD.jpg","size":287029});
-const TUFTED_LISTING=Object.freeze({"id":"cognac-tufted-mid-century-sofa","name":"Cognac Tufted Mid-Century Sofa","era":"Mid-Century Modern","category":"Furniture","material":"Cognac leather and walnut","price":2.99,"image":"/preview/cognac-tufted-sofa-reference.jpg","desc":"Two broad seat cushions, a four-button tufted back and a pair of cylindrical bolsters give this cognac leather sofa its low, tailored profile. Tapered walnut legs support the frame. Includes SketchUp, Blender, FBX, textured OBJ, four-view DXF, five transparent PNGs, STL and 3MF. Overall size 86.5″ W × 37.5″ D × 34.5″ H.","kind":"collection","members":[],"active":true});
+const TUFTED_LISTING=Object.freeze({"id":"cognac-tufted-mid-century-sofa","name":"Cognac Tufted Mid-Century Sofa","era":"Mid-Century Modern","category":"Furniture","room":"Living Room","material":"Cognac leather and walnut","price":2.99,"image":"/preview/cognac-tufted-sofa-reference.jpg","desc":"Two broad seat cushions, a four-button tufted back and a pair of cylindrical bolsters give this cognac leather sofa its low, tailored profile. Tapered walnut legs support the frame. Includes SketchUp, Blender, FBX, textured OBJ, four-view DXF, five transparent PNGs, STL and 3MF. Overall size 86.5″ W × 37.5″ D × 34.5″ H.","kind":"collection","members":[],"active":true});
 const EXECUTIVE_REFERENCE=Object.freeze({"filename":"Black_Quilted_Executive_Chair_Reference.jpg","file":"id:PVbe0j3d8MEAAAAAAAA9pw","size":724347});
 const EXECUTIVE_VIEWS=Object.freeze({"filename":"Black_Quilted_Executive_Chair_Views.jpg","file":"id:PVbe0j3d8MEAAAAAAAA9qQ","size":386966});
 const EXECUTIVE_CAD=Object.freeze({"filename":"Black_Quilted_Executive_Chair_CAD.jpg","file":"id:PVbe0j3d8MEAAAAAAAA9pQ","size":376191});
-const EXECUTIVE_LISTING=Object.freeze({"id":"black-quilted-executive-chair","name":"Black Quilted Executive Chair","era":"Contemporary","category":"Furniture","material":"Black faux leather and metal","price":2.99,"image":"/preview/black-quilted-executive-chair-reference.jpg","desc":"A diamond-quilted back, contrast stitching and padded flip-up arms distinguish this black faux leather office chair. The model shows both arms down and the seat at its lowest setting. Digital download only. Includes SketchUp, Blender, FBX, textured OBJ, a four-view DXF, five transparent PNGs, STL and 3MF. Overall size 29″ W × 29″ D × 45″ H.","kind":"collection","members":[],"active":true});
+const EXECUTIVE_LISTING=Object.freeze({"id":"black-quilted-executive-chair","name":"Black Quilted Executive Chair","era":"Contemporary","category":"Furniture","room":"Office","material":"Black faux leather and metal","price":2.99,"image":"/preview/black-quilted-executive-chair-reference.jpg","desc":"A diamond-quilted back, contrast stitching and padded flip-up arms distinguish this black faux leather office chair. The model shows both arms down and the seat at its lowest setting. Digital download only. Includes SketchUp, Blender, FBX, textured OBJ, a four-view DXF, five transparent PNGs, STL and 3MF. Overall size 29″ W × 29″ D × 45″ H.","kind":"collection","members":[],"active":true});
 const CARAMEL_REFERENCE=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9qg","size":749546,"filename":"Caramel_Tufted_Mid_Century_Armchair_Reference.jpg"});
 const CARAMEL_VIEWS=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9rA","size":461637,"filename":"Caramel_Tufted_Mid_Century_Armchair_Views.jpg"});
 const CARAMEL_CAD=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9qw","size":298837,"filename":"Caramel_Tufted_Mid_Century_Armchair_CAD.jpg"});
-const CARAMEL_LISTING=Object.freeze({"id":"caramel-tufted-mid-century-armchair","name":"Caramel Tufted Mid-Century Armchair","era":"Mid-Century Modern","category":"Furniture","material":"Caramel faux leather and walnut-stained wood","price":2.99,"image":"/preview/caramel-tufted-mid-century-armchair-reference.jpg","desc":"Caramel faux leather wraps the tufted seat and gently reclined back. The walnut-stained frame has tapered legs, slim armrests and a curved rail under the seat. Digital download only. Includes SketchUp, Blender, FBX, textured OBJ, a four-view DXF, five transparent PNGs, STL and 3MF. Overall size 24″ W × 27″ D × 29.1″ H.","kind":"collection","members":[],"active":true});
+const CARAMEL_LISTING=Object.freeze({"id":"caramel-tufted-mid-century-armchair","name":"Caramel Tufted Mid-Century Armchair","era":"Mid-Century Modern","category":"Furniture","room":"Living Room","material":"Caramel faux leather and walnut-stained wood","price":2.99,"image":"/preview/caramel-tufted-mid-century-armchair-reference.jpg","desc":"Caramel faux leather wraps the tufted seat and gently reclined back. The walnut-stained frame has tapered legs, slim armrests and a curved rail under the seat. Digital download only. Includes SketchUp, Blender, FBX, textured OBJ, a four-view DXF, five transparent PNGs, STL and 3MF. Overall size 24″ W × 27″ D × 29.1″ H.","kind":"collection","members":[],"active":true});
 const SOFA_ART=Object.freeze({[CARAMEL_LISTING.image]:CARAMEL_REFERENCE,'/preview/caramel-tufted-mid-century-armchair-views.jpg':CARAMEL_VIEWS,'/preview/caramel-tufted-mid-century-armchair-cad.jpg':CARAMEL_CAD,[EXECUTIVE_LISTING.image]:EXECUTIVE_REFERENCE,'/preview/black-quilted-executive-chair-views.jpg':EXECUTIVE_VIEWS,'/preview/black-quilted-executive-chair-cad.jpg':EXECUTIVE_CAD,[SECTIONAL_LISTING.image]:SECTIONAL_REFERENCE,'/preview/stone-gray-cloud-sectional-views.jpg':SECTIONAL_VIEWS,'/preview/stone-gray-cloud-sectional-cad.jpg':SECTIONAL_CAD,[TUFTED_LISTING.image]:TUFTED_REFERENCE,'/preview/cognac-tufted-sofa-views.jpg':TUFTED_VIEWS,'/preview/cognac-tufted-sofa-cad.jpg':TUFTED_CAD,[SOFA_LISTING.image]:SOFA_PREVIEW,'/preview/cognac-sofa.jpg':SOFA_PREVIEW,'/preview/cognac-sofa-views.jpg':SOFA_VIEWS_PREVIEW,'/preview/cognac-sofa-cad.jpg':SOFA_CAD_PREVIEW});
-const CLUB_LISTING=Object.freeze({"id":"cognac-leather-rolled-arm-club-chair","name":"Cognac Leather Rolled-Arm Club Chair","era":"Traditional","category":"Furniture","material":"Cognac leather, antique brass and dark walnut","price":2.99,"image":"/preview/cognac-club-chair.jpg","desc":"A deep leather club chair with pleated rolled arms, brass nailhead trim and turned walnut feet. The 104.6 MB ZIP includes SketchUp (.skp), Blender (.blend), FBX, OBJ with MTL and textures, a four-view DXF in inches, five transparent 2400 × 2400 PNGs and full-size STL and 3MF files in millimeters. Overall size 40″ W × 37″ D × 38″ H.","kind":"collection","members":[],"active":true});
+const CLUB_LISTING=Object.freeze({"id":"cognac-leather-rolled-arm-club-chair","name":"Cognac Leather Rolled-Arm Club Chair","era":"Traditional","category":"Furniture","room":"Living Room","material":"Cognac leather, antique brass and dark walnut","price":2.99,"image":"/preview/cognac-club-chair.jpg","desc":"A deep leather club chair with pleated rolled arms, brass nailhead trim and turned walnut feet. The 104.6 MB ZIP includes SketchUp (.skp), Blender (.blend), FBX, OBJ with MTL and textures, a four-view DXF in inches, five transparent 2400 × 2400 PNGs and full-size STL and 3MF files in millimeters. Overall size 40″ W × 37″ D × 38″ H.","kind":"collection","members":[],"active":true});
 const CANE_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9PQ","filename":"Victorian_Cane_Back_Armchair_Reference.jpg","size":1076884});
-const CANE_LISTING=Object.freeze({"id":"victorian-cane-back-armchair","name":"Victorian Cane-Back Armchair","era":"Victorian","category":"Furniture","material":"Carved walnut, cane and linen","price":2.99,"image":"/preview/victorian-cane-back-armchair-v2.jpg","desc":"Carved legs, a scalloped crest and an open cane back. Plan the footprint in CAD, place the chair in a rendering or use a transparent PNG in a concept collage. The 68.9 MB ZIP includes SketchUp, Blender, FBX for Cinema 4D, OBJ with materials and textures, four DXF views, five PNG views and full-size STL and 3MF files. Approx. 26.3″ wide × 27.4″ deep × 41″ high. Check the fine weave before printing at miniature scale.","kind":"collection","members":[],"active":true});
+const CANE_LISTING=Object.freeze({"id":"victorian-cane-back-armchair","name":"Victorian Cane-Back Armchair","era":"Victorian","category":"Furniture","room":"Living Room","material":"Carved walnut, cane and linen","price":2.99,"image":"/preview/victorian-cane-back-armchair-v2.jpg","desc":"Carved legs, a scalloped crest and an open cane back. Plan the footprint in CAD, place the chair in a rendering or use a transparent PNG in a concept collage. The 68.9 MB ZIP includes SketchUp, Blender, FBX for Cinema 4D, OBJ with materials and textures, four DXF views, five PNG views and full-size STL and 3MF files. Approx. 26.3″ wide × 27.4″ deep × 41″ high. Check the fine weave before printing at miniature scale.","kind":"collection","members":[],"active":true});
 const BENTWOOD_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9hw","filename":"Dark_Mahogany_Bentwood_Chair_Storefront.jpg","size":444690});
 const BENTWOOD_REAR_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9hg","filename":"Dark_Mahogany_Bentwood_Chair_Rear_Preview.jpg","size":393081});
 const BENTWOOD_CAD_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9hA","filename":"Dark_Mahogany_Bentwood_Chair_CAD_Preview.png","size":269492});
-const BENTWOOD_LISTING=Object.freeze({"id":"dark-mahogany-bentwood-chair","name":"Dark Mahogany Bentwood Chair","era":"Traditional","category":"Furniture","material":"Dark mahogany-stained wood","price":2.99,"image":"/preview/dark-mahogany-bentwood-chair-v2.jpg","desc":"A classic bentwood chair with a double-loop backrest, recessed round wooden seat, rich woodgrain and a continuous curved under-seat support. The 31.7 MB ZIP includes SketchUp, Blender, FBX, OBJ with MTL and texture, a four-view scaled DXF, five transparent PNGs, STL and 3MF models, and setup notes. Overall size 16.5″ W × 20″ D × 35″ H.","kind":"collection","members":[],"active":true});
+const BENTWOOD_LISTING=Object.freeze({"id":"dark-mahogany-bentwood-chair","name":"Dark Mahogany Bentwood Chair","era":"Traditional","category":"Furniture","room":"Dining","material":"Dark mahogany-stained wood","price":2.99,"image":"/preview/dark-mahogany-bentwood-chair-v2.jpg","desc":"A classic bentwood chair with a double-loop backrest, recessed round wooden seat, rich woodgrain and a continuous curved under-seat support. The 31.7 MB ZIP includes SketchUp, Blender, FBX, OBJ with MTL and texture, a four-view scaled DXF, five transparent PNGs, STL and 3MF models, and setup notes. Overall size 16.5″ W × 20″ D × 35″ H.","kind":"collection","members":[],"active":true});
 const BENTWOOD_LEGACY_URL='/preview/dark-mahogany-bentwood-chair.jpg',BENTWOOD_REAR_URL='/preview/dark-mahogany-bentwood-chair-rear.jpg',BENTWOOD_CAD_URL='/preview/dark-mahogany-bentwood-chair-cad.png';
 const PRODUCTS=Object.freeze({
   "caramel-tufted-mid-century-armchair": {"id":"caramel-tufted-mid-century-armchair","name":"Caramel Tufted Mid-Century Armchair","price":"price_1Uq4gJCHLflCsYNHdCrJ8jen","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9rQ","size":39331251,"filename":"Caramel_Tufted_Mid_Century_Armchair_Customer.zip"}]},
@@ -1014,6 +1014,53 @@ const specStyle=`<style>
 function isChair(p){return p.category==='Furniture'&&/chair/i.test(p.name)}
 function isSofa(p){return p.category==='Furniture'&&/\b(?:sofa|sectional|couch)\b/i.test(p.name)&&!isChair(p)}
 function shopCollection(p){return isChair(p)?'chairs':isSofa(p)?'sofas':''}
+// New listings can supply any room label. Keep untagged pieces discoverable too.
+function productRoom(p){
+ if(p.room?.trim())return p.room.trim();
+ if(/\b(outdoor|patio|garden|porch|adirondack)\b/i.test(p.name))return 'Outdoor';
+ if(/\b(dining|bistro|kitchen)\b/i.test(p.name))return 'Dining';
+ if(/\b(office|desk|task|executive)\b/i.test(p.name))return 'Office';
+ if(isSofa(p)||/\b(armchair|lounge|club|recliner|wingback)\b/i.test(p.name))return 'Living Room';
+ return 'Other';
+}
+
+// The index is independent of the filtered grid. Using data-open keeps the
+// existing detail window, share links and focus return for all entry points.
+function collectionMenu(items,title){
+ const rooms=new Map();
+ for(const p of items){
+  const room=p.room;
+  if(!rooms.has(room))rooms.set(room,[]);
+  rooms.get(room).push(p);
+ }
+ const byName=(a,b)=>a.localeCompare(b,'en',{numeric:true,sensitivity:'base'});
+ const labels=[...rooms.keys()].sort((a,b)=>(a==='Other')-(b==='Other')||byName(a,b));
+ const sections=labels.map(room=>{
+  const products=rooms.get(room).sort((a,b)=>byName(a.name,b.name));
+  const entries=products.map(p=>
+   `<li><button type="button" data-open="${safeHtml(p.id)}" aria-haspopup="dialog">${safeHtml(p.name)}</button></li>`
+  ).join('');
+  return `<details${rooms.size===1?' open':''}>
+   <summary>${safeHtml(room)} <span class="room-count">${products.length}</span></summary>
+   <ul>${entries}</ul>
+  </details>`;
+ }).join('');
+ return `<details class="collection-browser" open>
+  <summary>Browse by room</summary>
+  <nav class="collection-nav" aria-label="${safeHtml(title)} by room">
+   <h2>Browse by room</h2>${sections}
+  </nav>
+ </details>
+ <script>
+ (() => {
+  const menu = document.querySelector('.collection-browser');
+  const narrow = matchMedia('(max-width: 760px)');
+  const fitMenu = () => { menu.open = !narrow.matches; };
+  fitMenu();
+  narrow.addEventListener('change', fitMenu);
+ })();
+ </script>`;
+}
 function groupShopItems(matching,catalog,collection){
  const products=matching.filter(p=>shopCollection(p)===collection);
  const groups=[];
@@ -1070,6 +1117,41 @@ const collectionStyle=`<style>
 .collection-page .section-head h1{font-size:clamp(36px,4.5vw,60px);letter-spacing:-.055em}
 .collection-page .filters .filtertools{width:100%;justify-content:flex-start}
 .collection-page .filtertools .searchbox{flex:1;max-width:540px}
+/* The window can open with the pointer on the edge of Add to bag. Keep its hit area steady. */
+.collection-page .sf-purchase .btn:hover{transform:none}
+.collection-layout{display:grid;grid-template-columns:clamp(222px,20vw,282px) minmax(0,1fr);gap:clamp(18px,2vw,32px);align-items:start}
+.collection-browser{position:sticky;top:88px;min-width:0;overflow:hidden;background:var(--white);border-radius:var(--radius);box-shadow:0 1px 2px #17211e07}
+.collection-browser summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:13px 18px;min-height:50px;font-weight:650;color:var(--teal);font-size:14px}
+.collection-browser summary::-webkit-details-marker{display:none}
+.collection-browser summary::after{content:"";display:block;width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg);margin-right:2px}
+.collection-browser details[open]>summary::after,.collection-browser[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.collection-browser>summary,.collection-nav h2{background:var(--teal);color:white;border-radius:var(--radius) var(--radius) 0 0;font-size:15px;letter-spacing:-.02em;font-weight:700;padding:15px 18px;line-height:1.35}
+.collection-browser>summary{display:none;justify-content:space-between}
+.collection-nav{max-height:calc(100vh - 106px);max-height:calc(100dvh - 106px);overflow-y:auto;scroll-padding-top:54px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--line)}
+.collection-nav details{margin-inline:1px}
+.collection-nav details+details{border-top:1px solid var(--line)}
+.collection-nav details:last-child{margin-bottom:1px}
+.collection-nav summary{position:sticky;top:0;gap:14px;background:white}
+.collection-nav .room-count{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.collection-nav summary:hover,.collection-nav button:hover{background:var(--surface)}
+.collection-nav details[open] .room-count{color:var(--teal)}
+.collection-nav ul{list-style:none;margin:0 12px 13px 18px;padding:0 0 0 6px;border-left:2px solid var(--line)}
+.collection-nav button{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;text-align:left;overflow-wrap:anywhere;color:var(--teal);background:transparent;padding:9px 8px;min-height:42px;border-radius:6px;font-size:13px;font-weight:520;line-height:1.4;text-wrap:pretty}
+.collection-nav button::after{content:"";display:block;flex:none;width:5px;height:5px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.collection-nav button:hover{text-decoration:underline;text-underline-offset:3px;color:var(--teal)}
+.collection-browser :is(summary,button):focus-visible{outline:3px solid #739b37;outline-offset:-3px}
+@media(min-width:761px) and (max-width:1150px){.collection-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .collection-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .collection-browser{top:108px;z-index:3;border-radius:8px}
+ .collection-browser>summary{display:flex;border-radius:8px;min-height:46px;padding:12px 16px;font-size:14px}
+ .collection-browser[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+ .collection-nav{max-height:45vh;max-height:45dvh;border-radius:0 0 8px 8px}
+ .collection-nav h2{display:none}
+ .collection-nav button{min-height:44px;font-size:14px}
+}
+@media(max-width:480px){.collection-layout .prodmeta{flex-wrap:wrap}.collection-layout .prodmeta h3{width:100%;overflow-wrap:anywhere}}
+@media(max-height:480px){.collection-browser,.collection-nav summary{position:static}.collection-nav{max-height:none}}
 @media(max-width:560px){.collection-page .filters .filtertools{flex-wrap:wrap}.collection-page .filtertools .searchbox{flex:1 1 100%;max-width:none}.collection-page .filtertools select{flex:1;max-width:none}.collection-page .section-head{align-items:center}}
 </style>`;
 
@@ -1082,7 +1164,8 @@ const storefrontCatalog=[
  SECTIONAL_LISTING,TUFTED_LISTING,SOFA_LISTING,CARAMEL_LISTING,EXECUTIVE_LISTING,BENTWOOD_LISTING,
  CLUB_LISTING,CANE_LISTING,WINGBACK_LISTING,CHAIR_LISTING,FLORAL_ARCHIVE_LISTING,
  ...JSON.parse(template.slice(seedStart,seedEnd))
-].map(p=>hiddenIds.has(p.id)?{...p,active:false}:['floral-archive','london','gold','railings'].includes(p.id)?{...p,price:9}:p);
+].map(p=>hiddenIds.has(p.id)?{...p,active:false}:['floral-archive','london','gold','railings'].includes(p.id)?{...p,price:9}:p)
+ .map(p=>shopCollection(p)?{...p,room:productRoom(p)}:p);
 const storeTemplate=template.slice(0,seedStart)+JSON.stringify(storefrontCatalog).replaceAll('<','\\u003c')+template.slice(seedEnd);
 const sharing=require('./sharing.cjs').createSharing(storefrontCatalog,storeDomain,shopCollection,p=>productSpecs(p,true));
 function storefront(collection='',productId=null){
@@ -1095,7 +1178,13 @@ function storefront(collection='',productId=null){
   ".toLowerCase().includes(q)||shopCollection(p)===q));const grouped=groupShopItems(list,catalog,collectionPage);list=grouped.products;const displayCount=grouped.count;const noun=collectionPage||'collections';$('count').textContent=displayCount+' '+(displayCount===1?noun.slice(0,-1):noun);")
  .replace("$('products').innerHTML=list.length?list.map(p=>","$('products').innerHTML=displayCount?collectionCards(grouped.groups)+list.map(p=>")
  .replace('No collections match these filters.','No items match these filters.').replace('function detail(id){',()=>productSpecs.toString()+'\nfunction detail(id){').replace('<p>${esc(p.desc)}</p>${members.length?',()=>'${productSpecs(p)}${members.length&&p.id!=="metal-bundle"?').replace('const image=p=>',"const image=p=>p?.id==='"+CARAMEL_LISTING.id+"'?"+JSON.stringify(CARAMEL_LISTING.image)+":p?.id==='"+EXECUTIVE_LISTING.id+"'?"+JSON.stringify(EXECUTIVE_LISTING.image)+":p?.id==='"+SECTIONAL_LISTING.id+"'?"+JSON.stringify(SECTIONAL_LISTING.image)+":p?.id==='"+TUFTED_LISTING.id+"'?"+JSON.stringify(TUFTED_LISTING.image)+":p?.id==='"+SOFA_LISTING.id+"'?"+JSON.stringify(SOFA_LISTING.image)+":"+JSON.stringify(Object.keys(BRANDED_PREVIEW))+".includes(p?.id)?'/preview/branded/'+p.id+'.svg?v=dds1':['gold','metal-bundle','marble'].includes(p?.id)?'/preview/catalog/'+p.id+'.webp':").replace("${live?'Continue to checkout':'Checkout coming soon'} ↗",'Checkout').replace("${live?'Taxes may apply at checkout.':'Preview only. No payments or downloads are available yet.'}",'USD · digital downloads after verified checkout.');
- if(collection)raw=raw.replace('<body>','<body class="collection-page '+collection+'-page">').replace(/<section class="hero">[\s\S]*?<\/section>/,'').replace('<title>Digital Design Supply | Digital design assets created by designers, for designers.</title>','<title>'+title+' | Digital Design Supply</title>').replace('<meta name="description" content="Digital design assets created by designers, for designers.">','<meta name="description" content="Shop individual digital ' +singular+' models, drafting views and 3D design assets at Digital Design Supply.">').replace('href="#" aria-label="Digital Design Supply home"','href="/" aria-label="Digital Design Supply home"').replace('<a href="#shop">Collections</a>','<a href="/#shop">Collections</a>').replace('<a href="#bundles">Bundles</a>','<a href="/#bundles">Bundles</a>').replace('<a href="#about">About</a>','<a href="/#about">About</a>').replace('<div class="section-head"><h2>Shop collections</h2>','<a class="collection-back" href="/#shop">← All collections</a><div class="section-head"><h1>'+title+'</h1>').replaceAll('Search assets','Search '+collection);
+ if(collection){
+  const items=storefrontCatalog.filter(p=>p.active&&p.kind!=='bundle'&&shopCollection(p)===collection);
+  raw=raw.replace('[p.name,p.era,p.category,p.material,p.desc]','[p.name,p.era,p.category,p.material,p.desc,p.room]')
+   .replace('<div class="grid" id="products"></div>',grid=>items.length?
+    '<div class="collection-layout">'+collectionMenu(items,title)+grid+'</div>':grid);
+  raw=raw.replace('<body>','<body class="collection-page '+collection+'-page">').replace(/<section class="hero">[\s\S]*?<\/section>/,'').replace('<title>Digital Design Supply | Digital design assets created by designers, for designers.</title>','<title>'+title+' | Digital Design Supply</title>').replace('<meta name="description" content="Digital design assets created by designers, for designers.">','<meta name="description" content="Shop individual digital ' +singular+' models, drafting views and 3D design assets at Digital Design Supply.">').replace('href="#" aria-label="Digital Design Supply home"','href="/" aria-label="Digital Design Supply home"').replace('<a href="#shop">Collections</a>','<a href="/#shop">Collections</a>').replace('<a href="#bundles">Bundles</a>','<a href="/#bundles">Bundles</a>').replace('<a href="#about">About</a>','<a href="/#about">About</a>').replace('<div class="section-head"><h2>Shop collections</h2>','<a class="collection-back" href="/#shop">← All collections</a><div class="section-head"><h1>'+title+'</h1>').replaceAll('Search assets','Search '+collection);
+ }
  const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
  raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>');
  return sharing.decorate(raw,productId);
@@ -1249,9 +1338,23 @@ for(const p of sofas)assert(sofaCard.includes(p.image));
 const card=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs,esc:String,image:p=>p.image});
 assert(card.includes('href="/chairs"'));assert(card.includes(chairs.length+' individual chairs'));assert(!card.includes('data-add'));assert.equal((card.match(/class="chairs-collection-tile" data-chair=/g)||[]).length,chairs.length);for(const p of chairs)assert(card.includes(p.image));const largerCard=require('node:vm').runInNewContext('('+chairCollectionCard.toString()+')(chairs)',{chairs:[...chairs,{...chairs[0],id:'new-chair',name:'New chair',image:'/preview/new-chair.jpg'}],esc:String,image:p=>p.image});assert.equal((largerCard.match(/class="chairs-collection-tile" data-chair=/g)||[]).length,chairs.length+1);assert(largerCard.includes('/preview/new-chair.jpg'));
 assert(testHomeHtml.includes('const collectionPage="";'));
+assert(!testHomeHtml.includes('<nav class="collection-nav"'));
+assert.equal(productRoom({name:'Patio Dining Chair'}),'Outdoor');
+assert.equal(productRoom({name:'Folding Chair'}),'Other');
+assert.equal(productRoom({name:'Patio Chair',room:'Sunroom'}),'Sunroom');
 for(const [page,name] of [[testChairsHtml,'Chairs'],[testSofasHtml,'Sofas']]){
  assert(page.includes('const collectionPage="'+name.toLowerCase()+'";'));
  assert(page.includes('<h1>'+name+'</h1>'));assert(page.includes('href="/#shop">← All collections'));
+ const menu=page.match(/<nav class="collection-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+ assert(menu,'Missing '+name+' room menu');
+ const listed=storefrontCatalog.filter(p=>p.active&&p.kind!=='bundle'&&shopCollection(p)===name.toLowerCase());
+ assert.deepEqual([...menu.matchAll(/data-open="([^"]+)"/g)].map(m=>m[1]).sort(),listed.map(p=>p.id).sort());
+ for(const room of new Set(listed.map(p=>p.room))){
+  const members=listed.filter(p=>p.room===room);
+  const section=menu.split('</details>').find(block=>block.includes('<summary>'+safeHtml(room)+' '));
+  assert(section?.includes('<span class="room-count">'+members.length+'</span>'));
+  for(const p of members)assert(section.includes('data-open="'+safeHtml(p.id)+'" aria-haspopup="dialog">'+safeHtml(p.name)+'</button>'));
+ }
 }
 for(const page of [testHomeHtml,testChairsHtml,testSofasHtml]){assert(page.includes('const grouped=groupShopItems(list,catalog,collectionPage)'));assert(page.includes('displayCount?collectionCards(grouped.groups)'));for(const [,code] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new (require('node:vm').Script)(code);}
 assert(validCart({ids:[BENTWOOD_LISTING.id],requestId:crypto.randomUUID()}));
