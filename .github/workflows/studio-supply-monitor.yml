@@ -27,6 +27,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import io, json, os, re, time, uuid, zipfile
+          from html import unescape
+          from html.parser import HTMLParser
           from http.cookiejar import CookieJar
           from urllib.error import HTTPError
           from urllib.parse import urlsplit
@@ -66,6 +68,46 @@ jobs:
                   check(len(body) <= max_bytes, "Response exceeds expected size")
                   return r.headers, body
           
+          # Only idempotent public HTML/logo requests may recover from gateway errors.
+          # Checkout, analytics POSTs and all delivery/denial probes remain unchanged.
+          def public_asset(path, max_bytes=8_000_000):
+              check(path in ("/?sf_internal=1", "/dds-logo.svg"), "Unexpected public retry path")
+              for attempt in range(3):
+                  try:
+                      result = request(path, max_bytes=max_bytes)
+                  except RuntimeError as exc:
+                      if str(exc) not in ("Unexpected HTTP status: 502", "Unexpected HTTP status: 503", "Unexpected HTTP status: 504"):
+                          raise
+                      note("WARN: transient public gateway response on " + path + "; attempt %d/3; " % (attempt + 1) + str(exc))
+                      if attempt == 2:
+                          raise
+                      time.sleep(5 * (attempt + 1))
+                  else:
+                      if attempt:
+                          note("RECOVERED: public gateway response on " + path)
+                      return result
+
+          def verify_storefront(html):
+              titles = re.findall(rb"<title\s*>([^<]+)</title\s*>", html, re.I)
+              check(len(titles) == 1, "Missing or ambiguous storefront title")
+              title = " ".join(unescape(titles[0].decode("utf-8")).split())
+              brand = "Digital Design Supply"
+              check(title == brand or title.startswith(brand + " | ") or title.endswith(" | " + brand),
+                    "Missing Digital Design Supply branding in title")
+              class CanonicalParser(HTMLParser):
+                  def __init__(self):
+                      super().__init__()
+                      self.links = []
+                  def handle_starttag(self, tag, attrs):
+                      attrs = dict(attrs)
+                      if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
+                          self.links.append(attrs.get("href"))
+              parser = CanonicalParser()
+              parser.feed(html.decode("utf-8"))
+              check(parser.links == [BASE + "/"], "Missing or incorrect storefront canonical URL")
+              check(b"/dds-logo.svg" in html, "Missing storefront brand logo reference")
+              check(b"/api/checkout" in html, "Missing storefront checkout")
+
           stage = "public HTTP health"
           try:
               for attempt in range(6):
@@ -89,17 +131,11 @@ jobs:
                   check(r.code == 200 and legacy_health.get("checkoutEnabled") is True and legacy_health.get("analyticsAttributionVersion") == 2, "Legacy Render endpoint is not ready")
               note("PASS: legacy Render /healthz; attribution v2 enabled")
               stage = "storefront"
-              # A push can start the probe before the new storefront has finished deploying.
-              for attempt in range(10):
-                  _, html = request("/?sf_internal=1")
-                  if b"<title>Digital Design Supply" in html and b"/dds-logo.svg" in html:
-                      break
-                  check(attempt < 9 and os.environ.get("GITHUB_EVENT_NAME") == "push", "Missing Digital Design Supply branding")
-                  time.sleep(12)
-              check(b"/api/checkout" in html, "Missing storefront checkout")
-              _, logo = request("/dds-logo.svg", max_bytes=50000)
+              _, html = public_asset("/?sf_internal=1")
+              verify_storefront(html)
+              _, logo = public_asset("/dds-logo.svg", max_bytes=50000)
               check(b"<title>Digital Design Supply</title>" in logo, "Missing store logo")
-              note("PASS: storefront HTML and checkout route")
+              note("PASS: storefront SEO title, canonical URL, brand logo and checkout route")
               stage = "analytics attribution verification"
               _, browser_js = request("/analytics-page.js")
               check(b"utm_source" in browser_js and b"normalizeTraffic" in browser_js and b"coarseReferrer" in browser_js, "Analytics browser script missing attribution")
