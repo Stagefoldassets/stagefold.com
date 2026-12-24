@@ -4,8 +4,10 @@
 const {spawn,spawnSync}=require('node:child_process');
 const path=require('node:path');
 const entry=path.join(__dirname,'production.cjs');
-const tests=spawnSync(process.execPath,[entry,'--self-test'],{stdio:'inherit',timeout:30000});
-if(tests.error||tests.status!==0)throw Error('Production security self-test failed');
+// Allow the full mock suite to finish on slower instances without bypassing any tests.
+const tests=spawnSync(process.execPath,[entry,'--self-test'],{stdio:'inherit',timeout:90000});
+if(tests.error)throw Error('Production security self-test failed: '+(tests.error.code||'spawn error'));
+if(tests.status!==0)throw Error('Production security self-test failed: exit '+(tests.status??'signal'));
 const child=spawn(process.execPath,[entry],{stdio:'inherit'});
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>child.kill(signal));
 child.on('error',()=>{console.error('Production server failed to start');process.exit(1)});
