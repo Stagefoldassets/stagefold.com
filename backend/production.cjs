@@ -771,6 +771,8 @@ function analyticsBrowser(campaigns,normalize,referrerCategory){
  if(button){const label=()=>{button.textContent=disabled()?'Analytics off':'Opt out of analytics'};label();button.addEventListener('click',()=>{try{localStorage.setItem('sf-analytics-off','1')}catch{}label()})}
  if(location.pathname==='/checkout/return')send('page_view','','order_confirmation');
  else if(location.pathname==='/recover')send('page_view','','order_recovery');
+ else if(/^\/products\/[a-z0-9-]+$/.test(location.pathname)){send('page_view');send('product_view',location.pathname.split('/')[2])}
+ else if(['/3d-furniture','/set-design-assets','/landscape-design-assets','/cad-drafting-assets'].includes(location.pathname))send('page_view');
 }
 const analyticsNotice='<p style="font:12px/1.5 Arial,sans-serif;text-align:center;padding:12px 24px;color:inherit">Digital Design Supply uses first-party analytics for page views and visits with approximate city, state and country; analytics cookies expire after 30 days or 30 minutes of inactivity for visits. Broad referral source, approved campaign tags and device type may also be recorded. We do not store raw IP addresses, full referrer URLs or arbitrary query values in analytics records. <button id="sf-analytics-toggle" type="button" style="font:inherit;text-decoration:underline;background:transparent;color:inherit;border:0;cursor:pointer">Opt out of analytics</button> · IP geolocation by <a href="https://db-ip.com" rel="noreferrer">DB-IP</a>.</p>';
 
@@ -1272,6 +1274,69 @@ const storefrontCatalog=[
  .map(p=>shopCollection(p)?{...p,room:productRoom(p)}:p);
 const storeTemplate=template.slice(0,seedStart)+JSON.stringify(storefrontCatalog).replaceAll('<','\\u003c')+template.slice(seedEnd);
 const sharing=require('./sharing.cjs').createSharing(storefrontCatalog,storeDomain,shopCollection,p=>productSpecs(p,true));
+
+const seoEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Product specs are also used in the server-rendered pages, with the same HTML escaping.
+const esc=seoEscape;
+const publicListings=storefrontCatalog.filter(p=>p.active&&/^[a-z0-9-]+$/.test(p.id));
+const seoById=new Map(publicListings.map(p=>[p.id,p]));
+const productPath=p=>'/products/'+p.id;
+const listingPath=p=>'/'+shopCollection(p)+'?product='+p.id;
+const seoPrice=p=>p.price===0?'Free':'$'+Number(p.price).toFixed(2);
+const seoImage=p=>{
+ const jpg='/social/'+p.id+'.jpg';
+ if(fs.existsSync(path.join(__dirname,'..',jpg)))return jpg;
+ if(Object.hasOwn(BRANDED_PREVIEW,p.id))return '/preview/branded/'+p.id+'.svg?v=dds1';
+ if(['gold','metal-bundle'].includes(p.id))return '/preview/catalog/'+p.id+'.webp';
+ return /^\/preview\/[a-z0-9-]+\.(?:jpg|png|webp|svg)$/.test(p.image)?p.image:'';
+};
+const seoGroups=[
+ {path:'/3d-furniture',title:'3D Furniture Models for SketchUp & Blender',heading:'3D furniture models',description:'Download digital chair, sofa and patio furniture models for SketchUp, Blender and other 3D software. Explore matching images and CAD drawings where included.',intro:'Build furnished scenes without modeling each chair, sofa or table from scratch. Our furniture assets are designed for scenic designers, interior designers, architectural visualizers and 3D artists. Select a model for its exact available file formats, dimensions and matching views.',filter:p=>p.category==='Furniture'},
+ {path:'/set-design-assets',title:'Scenic & Set Design Assets for Theatre and Film',heading:'Scenic and set design assets',description:'Digital scenery, furniture, wallpaper, historic storefronts, ornament and drafting resources for theatrical scenic design, film production design and immersive environments.',intro:'Develop stage sets, film environments and immersive spaces with digital assets built by designers, for designers. Explore furniture for blocking and renderings, architectural elevations for streetscapes, and decorative patterns and ornament for concept boards and scenic artwork. Review each asset’s file formats before purchase.',filter:p=>p.category==='Furniture'||['Architecture','Ornament','Wallpaper','Bundles'].includes(p.category)},
+ {path:'/landscape-design-assets',title:'Outdoor Furniture 3D Models & Landscape Design Assets',heading:'Outdoor and landscape design assets',description:'Outdoor patio dining furniture models and architectural details for garden, terrace, courtyard and landscape visualization. Explore SketchUp, Blender, CAD and PNG formats where available.',intro:'Furnish patios, courtyards, terraces and garden scenes with digital outdoor furniture and architectural details. Our current landscape visualization selection focuses on patio seating, tables, dining sets and railing artwork rather than plant, terrain or site-survey models.',filter:p=>p.room==='Outdoor'||p.id==='railings'},
+ {path:'/cad-drafting-assets',title:'CAD Furniture Drawings & 2D Design Assets',heading:'CAD and drafting assets',description:'Explore furniture packs with DXF CAD views and transparent PNGs for technical drafting, presentation and visualization.',intro:'Move between presentation and technical documentation with matching CAD and image assets. These furniture packs list DXF drawings and digital images as included formats. Check the exact views, dimensions and scale on each product page.',filter:p=>p.category==='Furniture'&&/\bDXF\b/i.test(p.desc||'')}
+];
+const seoJson=value=>'<script type="application/ld+json">'+JSON.stringify(value).replace(/</g,'\\u003c')+'</script>';
+function seoTitle(p){return p.name+(p.category==='Furniture'?' 3D Model':' Digital Design Asset')+' | Digital Design Supply'}
+function seoDescription(p){const base=productSpecs(p,true).replace(/\s+/g,' ').trim();const suffix=p.category==='Furniture'?' Digital 3D furniture asset. See included model, image and drafting formats.':' Digital design download for scenic and visual design.'; const all=base+suffix;return all.length<=165?all:all.slice(0,162).replace(/\s+\S*$/,'')+'…'}
+function seoHead(title,desc,canonical,image='',extra=''){
+ const e=seoEscape;
+ return '<title>'+e(title)+'</title><meta name="description" content="'+e(desc)+'"><link rel="canonical" href="'+e(canonical)+'"><meta property="og:type" content="website"><meta property="og:site_name" content="Digital Design Supply"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(desc)+'"><meta property="og:url" content="'+e(canonical)+'"><meta name="twitter:card" content="'+(image?'summary_large_image':'summary')+'">'+(image?'<meta property="og:image" content="'+e(storeDomain+image)+'"><meta name="twitter:image" content="'+e(storeDomain+image)+'">':'')+extra;
+}
+function seoBrowseLinks(){return '<nav class="seo-browse" aria-label="Browse assets by design application">'+seoGroups.map(g=>'<a href="'+g.path+'">'+seoEscape(g.heading)+'</a>').join('')+'</nav>'}
+const seoStyles='<style>.seo-browse{display:flex;gap:8px 18px;flex-wrap:wrap;margin:14px 0}.seo-browse a{font-size:13px;font-weight:650;color:var(--teal);text-decoration:underline;text-underline-offset:3px}.seo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;list-style:none}.seo-grid a{display:block;text-decoration:none;height:100%;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--ink)}.seo-grid a:hover{border-color:var(--teal);text-decoration:underline}.seo-grid img{display:block;width:100%;aspect-ratio:1.5;object-fit:contain;background:#f3eee7}.seo-grid div{padding:12px;line-height:1.4}.seo-grid strong{display:block}.seo-grid small{color:var(--muted)}.seo-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.seo-detail img{width:100%;height:auto;max-height:550px;object-fit:contain;background:#f3eee7;border-radius:10px}.seo-detail h1{margin:8px 0 16px}.seo-detail .price{font-size:24px;font-weight:800;margin:8px 0}.seo-detail .btn{display:block;text-align:center}.seo-directory{padding-block:20px;border-top:1px solid var(--line)}.seo-directory summary{cursor:pointer;font-weight:700;color:var(--teal);padding:9px 0}.seo-directory ul{columns:2;list-style:none;padding:0;margin:9px 0}.seo-directory li{break-inside:avoid;padding:4px 0}.seo-directory li a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.seo-page main{max-width:1180px}.seo-page .panel{padding:clamp(18px,4vw,38px)}.seo-page .file-specs .spec-facts{background:#f7f7f2}@media(max-width:740px){.seo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-detail{grid-template-columns:1fr;gap:17px}.seo-directory ul{columns:1}}@media(max-width:360px){.seo-grid{grid-template-columns:1fr}}</style>';
+function seoDirectory(collection){
+ const items=collection?publicListings.filter(p=>shopCollection(p)===collection):publicListings;
+ return '<section class="shell seo-directory" aria-label="Find digital assets"><h2 style="font-size:22px">Find assets for your project</h2>'+seoBrowseLinks()+'<details><summary>Browse individual '+(collection||'design assets')+'</summary><ul>'+items.map(p=>'<li><a href="'+productPath(p)+'">'+seoEscape(p.name)+'</a></li>').join('')+'</ul></details></section>';
+}
+function seoCards(items){
+ return '<ul class="seo-grid">'+items.map(p=>{const img=seoImage(p);return '<li><a href="'+productPath(p)+'">'+(img?'<img loading="lazy" width="600" height="400" src="'+seoEscape(img)+'" alt="'+seoEscape(p.name+' digital asset preview')+'">':'')+'<div><strong>'+seoEscape(p.name)+'</strong><small>'+seoEscape(p.category)+' · '+seoPrice(p)+'</small></div></a></li>'}).join('')+'</ul>';
+}
+function seoPage(title,desc,route,body,structured,image=''){
+ const head=seoHead(title,desc,storeDomain+route,image,seoJson(structured));
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/dds-mark.svg">'+head+'<style>'+brandCss+'</style>'+specStyle+seoStyles+'</head><body class="seo-page"><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/#shop">Shop collections</a></header><main>'+body+'</main><footer>Digital Design Supply · Digital downloads, not physical products</footer>'+analyticsNotice+'<script src="/analytics-page.js" defer></script></body></html>';
+}
+function seoCategoryPage(group){
+ const items=publicListings.filter(group.filter);
+ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:storeDomain+'/'},{'@type':'ListItem',position:2,name:group.heading,item:storeDomain+group.path}]};
+ return seoPage(group.title+' | Digital Design Supply',group.description,group.path,'<section class="panel"><a href="/">Home</a><h1>'+seoEscape(group.heading)+'</h1><p>'+seoEscape(group.intro)+'</p>'+seoCards(items)+'<h2>Browse other design assets</h2>'+seoBrowseLinks()+'</section>',breadcrumbs);
+}
+function seoProductPage(p,canCheckout){
+ const category=seoGroups.find(g=>g.path===(p.room==='Outdoor'?'/landscape-design-assets':p.category==='Furniture'?'/3d-furniture':'/set-design-assets'));
+ const image=seoImage(p),route=productPath(p),title=seoTitle(p),description=seoDescription(p);
+ const product={'@context':'https://schema.org','@type':'Product',name:p.name,description:productSpecs(p,true),sku:p.id,category:p.category,brand:{'@type':'Brand',name:'Digital Design Supply'},url:storeDomain+route,offers:{'@type':'Offer',url:storeDomain+route,price:Number(p.price),priceCurrency:'USD',availability:'https://schema.org/'+(canCheckout?'InStock':'OutOfStock')}};
+ if(image)product.image=[storeDomain+image];
+ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:storeDomain+'/'},{'@type':'ListItem',position:2,name:category.heading,item:storeDomain+category.path},{'@type':'ListItem',position:3,name:p.name,item:storeDomain+route}]};
+ const related=publicListings.filter(x=>x.id!==p.id&&category.filter(x)).slice(0,6);
+ const body='<p><a href="/">Home</a> / <a href="'+category.path+'">'+seoEscape(category.heading)+'</a></p><section class="panel seo-detail"><div>'+(image?'<img src="'+seoEscape(image)+'" alt="'+seoEscape(p.name+' digital design asset preview')+'">':'')+'<p class="price">'+seoPrice(p)+'</p><a class="btn" href="'+seoEscape(listingPath(p))+'">View listing &amp; add to bag</a><p class="muted">Digital download only. '+(canCheckout?'Secure checkout on the storefront.':'Checkout is temporarily unavailable.')+'</p></div><div><div class="eyebrow">'+seoEscape(p.era+' / '+p.category)+'</div><h1>'+seoEscape(p.name+(p.category==='Furniture'?' 3D Model':''))+'</h1>'+productSpecs(p)+'</div></section><section><h2>More '+seoEscape(category.heading.toLowerCase())+'</h2>'+seoCards(related)+seoBrowseLinks()+'</section>';
+ return seoPage(title,description,route,body,[product,breadcrumb],image);
+}
+function seoSitemap(){
+ const routes=['/','/chairs','/sofas',...seoGroups.map(g=>g.path),...publicListings.map(productPath)];
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+routes.map(r=>'<url><loc>'+seoEscape(storeDomain+r)+'</loc></url>').join('')+'</urlset>';
+}
+function seoRobots(){return 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /checkout/\nDisallow: /download\nDisallow: /recover\nDisallow: /webhooks/\nSitemap: '+storeDomain+'/sitemap.xml\n'}
+
 function storefront(collection='',productId=null){
  const title=collection==='sofas'?'Sofas':'Chairs';
  const singular=title.toLowerCase().slice(0,-1);
@@ -1303,7 +1368,21 @@ function storefront(collection='',productId=null){
  }
  const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
  raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>');
- return sharing.decorate(raw,productId);
+ raw=raw.replace('</head>',()=>seoStyles+'</head>').replace('<section class="section bundle-section" id="bundles">',()=>seoDirectory(collection)+'<section class="section bundle-section" id="bundles">');
+ // Keep existing share URLs and product-window behavior. Consolidate duplicate query URLs
+ // into the permanent, server-rendered product page for search indexing.
+ let decorated=sharing.decorate(raw,productId);
+ const product=seoById.get(productId);
+ if(product){
+  decorated=decorated.replace(/<link rel="canonical" href="[^"]*">/,()=>'<link rel="canonical" href="'+storeDomain+productPath(product)+'">');
+ }else{
+  const canonical=storeDomain+'/'+collection;
+  const title=collection==='chairs'?'3D Chair Models for SketchUp & Blender | Digital Design Supply':collection==='sofas'?'3D Sofa Models for SketchUp & Blender | Digital Design Supply':'3D Models, CAD & Set Design Assets | Digital Design Supply';
+  const description=collection==='chairs'?'Shop digital dining, office, living room and outdoor chair models, with matching CAD and PNG views where included.':collection==='sofas'?'Shop digital sofa and sectional 3D furniture models for rendering, concept development and drafting.':'Shop coordinated 3D furniture models, scenic and set design assets, CAD drawings, textures and transparent images for theatre, film and landscape visualization.';
+  const extra=productId?'<meta name="robots" content="noindex, follow">':seoJson({'@context':'https://schema.org','@type':'WebSite',name:'Digital Design Supply',url:storeDomain+'/'});
+  decorated=decorated.replace(/<title>[^<]*<\/title><meta name="description" content="[^"]*">/,()=>'<title>'+seoEscape(title)+'</title><meta name="description" content="'+seoEscape(description)+'"><link rel="canonical" href="'+canonical+'">'+extra);
+ }
+ return decorated;
 }
 const brandAssets=new Map(['dds-logo.svg','dds-logo-reverse.svg','dds-mark.svg'].map(file=>
  ['/'+file,fs.readFileSync(path.join(__dirname,'..',file))]
@@ -1313,6 +1392,21 @@ const previewCache=createPublicPreviewCache(storage,download);
 const server=http.createServer(async(req,res)=>{let stage='request';try{const u=new URL(req.url,'http://localhost'),browser=cookie(req);
 const nextStore=storefrontRedirect(req,u);
 if(nextStore){res.writeHead(302,{...headers,Location:nextStore});return res.end()}
+if(['GET','HEAD'].includes(req.method)&&(u.pathname==='/robots.txt'||u.pathname==='/sitemap.xml')){
+ const xml=u.pathname==='/sitemap.xml';res.writeHead(200,{...headers,'Content-Type':xml?'application/xml; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600'});
+ return res.end(req.method==='HEAD'?undefined:xml?seoSitemap():seoRobots());
+}
+if(['GET','HEAD'].includes(req.method)){
+ const group=seoGroups.find(g=>g.path===u.pathname);
+ const productMatch=/^\/products\/([a-z0-9-]+)$/.exec(u.pathname);
+ const product=productMatch&&seoById.get(productMatch[1]);
+ if(group||product){
+  if(req.method==='GET'&&!internalTraffic(req))event('store_view');
+  const h={...headers,'Content-Type':'text/html; charset=utf-8'};
+  if(!browser)h['Set-Cookie']='sf_prod='+crypto.randomBytes(32).toString('hex')+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800';
+  res.writeHead(200,h);return res.end(req.method==='HEAD'?undefined:group?seoCategoryPage(group):seoProductPage(product,isEnabled()));
+ }
+}
 if(req.method==='GET'&&brandAssets.has(u.pathname)){
  res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; sandbox"});
  return res.end(brandAssets.get(u.pathname));
@@ -1431,6 +1525,16 @@ new (require('node:vm').Script)(analyticsScript());
 // Build each multi-megabyte page once for the startup assertions. The HTTP tests
 // below still exercise the real storefront handlers independently.
 const testHomeHtml=storefront(),testChairsHtml=storefront('chairs'),testSofasHtml=storefront('sofas');
+assert(testHomeHtml.includes('3D Models, CAD &amp; Set Design Assets'));
+assert(testHomeHtml.includes('href="/landscape-design-assets"'));
+assert(testChairsHtml.includes('href="/products/amish-shaker-chair"'));
+assert(testSofasHtml.includes('href="/products/cognac-tufted-mid-century-sofa"'));
+assert(seoRobots().includes('Sitemap: '+storeDomain+'/sitemap.xml'));
+for(const p of publicListings){const page=seoProductPage(p,true);assert(page.includes('href="'+storeDomain+productPath(p)+'"'));assert(page.includes('"@type":"Product"'));assert(page.includes('"price":'+p.price));assert(seoSitemap().includes(storeDomain+productPath(p)));assert(storefront(shopCollection(p),p.id).includes('<link rel="canonical" href="'+storeDomain+productPath(p)+'">'));}
+assert(!seoSitemap().includes('/products/marble'));
+assert(seoCategoryPage(seoGroups[2]).includes('Antique Bronze Patio'));
+assert(!seoCategoryPage(seoGroups[2]).includes('Black Quilted Executive Chair'));
+
 assert(testHomeHtml.includes('From first concept <em>to final drawing.</em>'));
 assert(testHomeHtml.includes('aria-label="The complete design workflow"'));
 assert(testHomeHtml.includes('One asset. Every stage of design.'));
@@ -1643,10 +1747,17 @@ if(origin===storeDomain){
 for(const name of ['Chairs','Sofas']){
  for(const suffix of ['','/']){
   const r=await fetch(base+'/'+name.toLowerCase()+suffix);assert.equal(r.status,200);
-  const body=await r.text();assert(body.includes('<title>'+name+' | Digital Design Supply</title>'));
+  const body=await r.text();assert(body.includes('<title>3D '+(name==='Chairs'?'Chair':'Sofa')+' Models for SketchUp &amp; Blender | Digital Design Supply</title>'));
   assert(body.includes('<h1>'+name+'</h1>'));assert(body.includes('const collectionPage="'+name.toLowerCase()+'";'));
  }
 }
+const sitemapResponse=await fetch(base+'/sitemap.xml');assert.equal(sitemapResponse.status,200);assert((await sitemapResponse.text()).includes(storeDomain+'/products/antique-bronze-patio-chair'));
+const robotsResponse=await fetch(base+'/robots.txt');assert.equal(robotsResponse.status,200);assert((await robotsResponse.text()).includes('Sitemap: '+storeDomain+'/sitemap.xml'));
+for(const route of ['/3d-furniture','/set-design-assets','/landscape-design-assets','/cad-drafting-assets','/products/antique-bronze-patio-chair']){
+ const r=await fetch(base+route);assert.equal(r.status,200);const html=await r.text();assert(html.includes('href="'+storeDomain+route+'"'));assert(html.includes('<h1>'));assert(html.includes('application/ld+json'));
+}
+assert.equal((await fetch(base+'/products/marble')).status,404);
+assert.equal((await fetch(base+'/products/not-a-real-product')).status,404);
 const homeResponse=await fetch(base+'/');assert.equal(homeResponse.status,200);const recoveryHtml=await homeResponse.text();assert(recoveryHtml.includes('const collectionPage="";'));assert(recoveryHtml.includes('_preview_retry'));
 const firstPreview=await fetch(base+SOFA_LISTING.image);assert.equal(firstPreview.status,200);const firstBytes=Buffer.from(await firstPreview.arrayBuffer());const cacheEtag=firstPreview.headers.get('etag');
 const secondPreview=await fetch(base+SOFA_LISTING.image+'?retry=1');assert.equal(secondPreview.headers.get('x-preview-cache'),'HIT');assert.deepEqual(Buffer.from(await secondPreview.arrayBuffer()),firstBytes);
