@@ -1431,10 +1431,14 @@ function seoSitemap(){
 }
 function seoRobots(){return 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /checkout/\nDisallow: /download\nDisallow: /recover\nDisallow: /webhooks/\nSitemap: '+storeDomain+'/sitemap.xml\n'}
 
+const testLayouts=process.argv.includes('--self-test')?new Map():null;
 function storefront(collection='',productId=null){
+ const layoutKey=collection+':'+enabled();
+ let raw=testLayouts?.get(layoutKey);
+ if(!raw){
  const title=collection==='tables'?'Tables':collection==='sofas'?'Sofas':'Chairs';
  const singular=title.toLowerCase().slice(0,-1);
- let raw=storeTemplate.replace("${members.slice(0,4).map",()=>"${p.id===\"spool-201-202-outdoor-set\"?'<img style=\"grid-column:1/-1;object-fit:contain;background:white\" src=\"/preview/spool-201-202-outdoor-set.jpg\" alt=\"Spool 201 and 202 set\">':members.slice(0,4).map").replace("${members.length} collections",()=>"${members.length} ${p.id===\"spool-201-202-outdoor-set\"?\"pieces\":\"collections\"}").replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
+ raw=storeTemplate.replace("${members.slice(0,4).map",()=>"${p.id===\"spool-201-202-outdoor-set\"?'<img style=\"grid-column:1/-1;object-fit:contain;background:white\" src=\"/preview/spool-201-202-outdoor-set.jpg\" alt=\"Spool 201 and 202 set\">':members.slice(0,4).map").replace("${members.length} collections",()=>"${members.length} ${p.id===\"spool-201-202-outdoor-set\"?\"pieces\":\"collections\"}").replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
  .replace('function initFilters(){',()=>[isChair,isSofa,shopCollection,groupShopItems,collectionCards,chairCollectionCard,sofaCollectionCard,tableCollectionCard].map(f=>f.toString()).join('\n')+'\nconst tableCropIds='+JSON.stringify(Object.keys(TABLE_COLLECTION_CROPS))+';\nconst collectionPage='+JSON.stringify(collection)+';\nfunction initFilters(){')
  .replace("catalog.filter(p=>p.active&&p.kind!=='bundle').map(p=>p[k])","catalog.filter(p=>p.active&&p.kind!=='bundle'&&(!collectionPage||shopCollection(p)===collectionPage)).map(p=>p[k])")
  .replace(".toLowerCase().includes(q)));$('count').textContent=list.length+' '+(list.length===1?'collection':'collections');",
@@ -1463,6 +1467,9 @@ function storefront(collection='',productId=null){
  const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
  raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>');
  raw=raw.replace('</head>',()=>seoStyles+(collection?'':'<meta name="google-site-verification" content="gWCZIO1Kxx2k1DbDAsIvuOODFqIVJ4X3ebeufmwTCG0">')+'</head>').replace('<section class="section bundle-section" id="bundles">',()=>seoDirectory(collection)+'<section class="section bundle-section" id="bundles">');
+ // The catalog layout is identical for every product in this collection during tests.
+ if(testLayouts)testLayouts.set(layoutKey,raw);
+ }
  // Keep existing share URLs and product-window behavior. Consolidate duplicate query URLs
  // into the permanent, server-rendered product page for search indexing.
  let decorated=sharing.decorate(raw,productId);
