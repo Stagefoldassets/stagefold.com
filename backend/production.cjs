@@ -739,14 +739,9 @@ const BRANDED_PREVIEW=Object.freeze({
  'sample':{width:1000,height:563,overlay:'<rect x="23" y="40" width="450" height="42" fill="#e9e4d8"/><text x="35" y="70" font-family="Arial,sans-serif" font-weight="700" font-size="19" letter-spacing="4" fill="#273f3b">DIGITAL DESIGN SUPPLY</text>'},
  'floral-archive':{source:FLORAL_ARCHIVE_PREVIEW,width:2000,height:2913,overlay:'<rect x="42" y="27" width="1880" height="68" fill="#f3efe6"/><text x="58" y="88" font-family="Arial,sans-serif" font-weight="700" font-size="55" fill="#1d3334">DIGITAL DESIGN SUPPLY / FLORAL WALLPAPERS</text>'}
 });
-let previewSeed=null;
 function previewSvg(source,spec){
  if(!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(source))throw Error('Invalid public catalog art');
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+spec.width+'" height="'+spec.height+'" viewBox="0 0 '+spec.width+' '+spec.height+'"><image width="'+spec.width+'" height="'+spec.height+'" href="'+source+'"/>'+spec.overlay+'</svg>';
-}
-function previewSource(id){
- if(!previewSeed){const raw=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),line=raw.split('\n').find(s=>s.startsWith('const SEED=')),end=line?.indexOf('; const live=');if(!line||!end||end<0)throw Error('Public preview catalog unavailable');previewSeed=JSON.parse(line.slice('const SEED='.length,end));}
- return previewSeed.find(p=>p.id===id)?.image||'';
 }
 const centralBrandCache=new Map();
 async function brandedPreview(id,storage,download){
@@ -826,11 +821,11 @@ async function submitSurvey(req,res){
  res.writeHead(303,{...headers,Location:'/feedback/thanks'});res.end();
 }
 function internalTraffic(req){
- return /(?:^|;\s*)sf_internal=1(?:;|$)/.test(req.headers.cookie||'')||/bot|crawler|spider|headless|preview|curl\/|wget\/|python-requests|lighthouse|uptimerobot/i.test(req.headers['user-agent']||'');
+ return /(?:^|;\s*)sf_internal=1(?:;|$)/.test(req.headers.cookie||'')||/bot|crawler|spider|headless|preview|facebookexternalhit|meta-externalagent|meta-externalfetcher|curl\/|wget\/|python-requests|lighthouse|uptimerobot/i.test(req.headers['user-agent']||'');
 }
 
 // Public catalog details only. Keep delivery identifiers and private paths server-side.
-function productSpecs(p) {
+function productSpecs(p,summaryOnly=false) {
   const models = [['SKP','SketchUp model'],['BLEND','Blender model'],['FBX','3D model for Cinema 4D and other apps'],['OBJ','3D model with texture files'],['MTL','Material definitions for the OBJ model']];
   const prints = [['STL','Full-size print mesh in millimeters'],['3MF','Full-size print model in millimeters']];
   const extras = [['RB','SketchUp Ruby scripts'],['JSON','Model data'],['TXT','User guide']];
@@ -928,6 +923,7 @@ function productSpecs(p) {
     }
   };
   const item=specs[p.id];
+  if(summaryOnly)return item?.intro||p.desc||p.name;
   if(!item) return '<p>'+esc(p.desc)+'</p>';
   const row=([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
   const facts=[['Download',item.download]];
@@ -1016,10 +1012,23 @@ const collectionStyle=`<style>
 .collection-page .filtertools .searchbox{flex:1;max-width:540px}
 @media(max-width:560px){.collection-page .filters .filtertools{flex-wrap:wrap}.collection-page .filtertools .searchbox{flex:1 1 100%;max-width:none}.collection-page .filtertools select{flex:1;max-width:none}.collection-page .section-head{align-items:center}}
 </style>`;
-function storefront(collection=''){
+
+// Use the same published catalog for cards, direct links and social previews.
+const template=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const seedStart=template.indexOf('const SEED=')+'const SEED='.length;
+const seedEnd=template.indexOf('; const live=',seedStart);
+const hiddenIds=new Set(['marble','frame','crest','floral','wallpaper-bundle','textures','deco-wallpaper','deco-bundle','lamps','victorian-bundle','deco','georgian','ornament','victorian']);
+const storefrontCatalog=[
+ SECTIONAL_LISTING,TUFTED_LISTING,SOFA_LISTING,EXECUTIVE_LISTING,BENTWOOD_LISTING,
+ CLUB_LISTING,CANE_LISTING,WINGBACK_LISTING,CHAIR_LISTING,FLORAL_ARCHIVE_LISTING,
+ ...JSON.parse(template.slice(seedStart,seedEnd))
+].map(p=>hiddenIds.has(p.id)?{...p,active:false}:['floral-archive','london','gold','railings'].includes(p.id)?{...p,price:9}:p);
+const storeTemplate=template.slice(0,seedStart)+JSON.stringify(storefrontCatalog).replaceAll('<','\\u003c')+template.slice(seedEnd);
+const sharing=require('./sharing.cjs').createSharing(storefrontCatalog,storeDomain,shopCollection,p=>productSpecs(p,true));
+function storefront(collection='',productId=null){
  const title=collection==='sofas'?'Sofas':'Chairs';
  const singular=title.toLowerCase().slice(0,-1);
- let raw=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace('const SEED=[','const SEED=['+JSON.stringify(SECTIONAL_LISTING)+','+JSON.stringify(TUFTED_LISTING)+','+JSON.stringify(SOFA_LISTING)+','+JSON.stringify(EXECUTIVE_LISTING)+','+JSON.stringify(BENTWOOD_LISTING)+','+JSON.stringify(CLUB_LISTING)+','+JSON.stringify(CANE_LISTING)+','+JSON.stringify(WINGBACK_LISTING)+','+JSON.stringify(CHAIR_LISTING)+','+JSON.stringify(FLORAL_ARCHIVE_LISTING)+',').replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'</head>')
+ let raw=storeTemplate.replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'</head>')
  .replace('function initFilters(){',()=>[isChair,isSofa,shopCollection,groupShopItems,collectionCards,chairCollectionCard,sofaCollectionCard].map(f=>f.toString()).join('\n')+'\nconst collectionPage='+JSON.stringify(collection)+';\nfunction initFilters(){')
  .replace("catalog.filter(p=>p.active&&p.kind!=='bundle').map(p=>p[k])","catalog.filter(p=>p.active&&p.kind!=='bundle'&&(!collectionPage||shopCollection(p)===collectionPage)).map(p=>p[k])")
  .replace(".toLowerCase().includes(q)));$('count').textContent=list.length+' '+(list.length===1?'collection':'collections');",
@@ -1027,7 +1036,10 @@ function storefront(collection=''){
  .replace("$('products').innerHTML=list.length?list.map(p=>","$('products').innerHTML=displayCount?collectionCards(grouped.groups)+list.map(p=>")
  .replace('No collections match these filters.','No items match these filters.').replace('function detail(id){',()=>productSpecs.toString()+'\nfunction detail(id){').replace('<p>${esc(p.desc)}</p>${members.length?',()=>'${productSpecs(p)}${members.length&&p.id!=="metal-bundle"?').replace('const image=p=>',"const image=p=>p?.id==='"+EXECUTIVE_LISTING.id+"'?"+JSON.stringify(EXECUTIVE_LISTING.image)+":p?.id==='"+SECTIONAL_LISTING.id+"'?"+JSON.stringify(SECTIONAL_LISTING.image)+":p?.id==='"+TUFTED_LISTING.id+"'?"+JSON.stringify(TUFTED_LISTING.image)+":p?.id==='"+SOFA_LISTING.id+"'?"+JSON.stringify(SOFA_LISTING.image)+":"+JSON.stringify(Object.keys(BRANDED_PREVIEW))+".includes(p?.id)?'/preview/branded/'+p.id+'.svg?v=dds1':['gold','metal-bundle','marble'].includes(p?.id)?'/preview/catalog/'+p.id+'.webp':").replace("${live?'Continue to checkout':'Checkout coming soon'} ↗",'Checkout').replace("${live?'Taxes may apply at checkout.':'Preview only. No payments or downloads are available yet.'}",'USD · digital downloads after verified checkout.');
  if(collection)raw=raw.replace('<body>','<body class="collection-page '+collection+'-page">').replace(/<section class="hero">[\s\S]*?<\/section>/,'').replace('<title>Digital Design Supply | Digital design assets created by designers, for designers.</title>','<title>'+title+' | Digital Design Supply</title>').replace('<meta name="description" content="Digital design assets created by designers, for designers.">','<meta name="description" content="Shop individual digital ' +singular+' models, drafting views and 3D design assets at Digital Design Supply.">').replace('href="#" aria-label="Digital Design Supply home"','href="/" aria-label="Digital Design Supply home"').replace('<a href="#shop">Collections</a>','<a href="/#shop">Collections</a>').replace('<a href="#bundles">Bundles</a>','<a href="/#bundles">Bundles</a>').replace('<a href="#about">About</a>','<a href="/#about">About</a>').replace('<div class="section-head"><h2>Shop collections</h2>','<a class="collection-back" href="/#shop">← All collections</a><div class="section-head"><h1>'+title+'</h1>').replaceAll('Search assets','Search '+collection);
- const script='<script>catalog=SEED.map(p=>["marble","frame","crest","floral","wallpaper-bundle","textures","deco-wallpaper","deco-bundle","lamps","victorian-bundle","deco","georgian","ornament","victorian"].includes(p.id)?{...p,active:false}:["floral-archive","london","gold","railings","victorian"].includes(p.id)?{...p,price:9}:p);bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();if(new URLSearchParams(location.search).get("product")==="dark-mahogany-bentwood-chair")document.addEventListener("DOMContentLoaded",()=>detail("dark-mahogany-bentwood-chair"),{once:true});else if(new URLSearchParams(location.search).get("product")==="stone-gray-cloud-sectional-with-ottoman")document.addEventListener("DOMContentLoaded",()=>detail("stone-gray-cloud-sectional-with-ottoman"),{once:true});else if(new URLSearchParams(location.search).get("product")==="cognac-tufted-mid-century-sofa")document.addEventListener("DOMContentLoaded",()=>detail("cognac-tufted-mid-century-sofa"),{once:true});else if(new URLSearchParams(location.search).get("product")==="cognac-leather-rolled-arm-sofa")document.addEventListener("DOMContentLoaded",()=>detail("cognac-leather-rolled-arm-sofa"),{once:true});else if(new URLSearchParams(location.search).get("product")==="cognac-leather-rolled-arm-club-chair")document.addEventListener("DOMContentLoaded",()=>detail("cognac-leather-rolled-arm-club-chair"),{once:true});else {const requested=new URLSearchParams(location.search).get("product");if(catalog.some(p=>p.active&&shopCollection(p)&&p.id===requested))document.addEventListener("DOMContentLoaded",()=>detail(requested),{once:true});}</script>';return raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>')}
+ const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
+ raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>');
+ return sharing.decorate(raw,productId);
+}
 const brandAssets=new Map(['dds-logo.svg','dds-logo-reverse.svg','dds-mark.svg'].map(file=>
  ['/'+file,fs.readFileSync(path.join(__dirname,'..',file))]
 ));
@@ -1039,6 +1051,7 @@ if(req.method==='GET'&&brandAssets.has(u.pathname)){
  res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; sandbox"});
  return res.end(brandAssets.get(u.pathname));
 }
+if(sharing.serveArt(req,res,u.pathname))return;
 const brandedId=/^\/preview\/branded\/([a-z0-9-]+)\.svg$/.exec(u.pathname)?.[1];
 if(req.method==='GET'&&brandedId&&Object.hasOwn(BRANDED_PREVIEW,brandedId)){
  stage='public branded catalog preview';const svg=await brandedPreview(brandedId,storage,download);res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src data:; sandbox"});return res.end(svg)}
@@ -1053,10 +1066,10 @@ if(req.method==='GET'&&u.pathname==='/healthz')return json(res,200,{status:'ok',
 if(req.method==='GET'&&u.pathname==='/feedback')return survey(res);
 if(req.method==='POST'&&u.pathname==='/feedback')return await submitSurvey(req,res);
 if(req.method==='GET'&&u.pathname==='/feedback/thanks')return page(res,200,'<h1>Thanks for your feedback.</h1><p>Your suggestions help us decide what to add and improve.</p><a class="btn" href="/#shop">Continue browsing</a>','Visitor feedback');
-if(req.method==='GET'&&['/','/chairs','/chairs/','/sofas','/sofas/'].includes(u.pathname)){
+if(['GET','HEAD'].includes(req.method)&&['/','/chairs','/chairs/','/sofas','/sofas/'].includes(u.pathname)){
  const flag=u.searchParams.get('sf_internal');
  if(flag==='1'||flag==='0'){res.writeHead(303,{...headers,Location:u.pathname,'Set-Cookie':'sf_internal='+flag+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(flag==='1'?31536000:0)});return res.end()}
- if(!internalTraffic(req))event('store_view');const h={...headers,'Content-Type':'text/html; charset=utf-8'};if(!browser)h['Set-Cookie']='sf_prod='+crypto.randomBytes(32).toString('hex')+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800';res.writeHead(200,h);return res.end(storefront(u.pathname.split('/')[1]))}
+ if(req.method==='GET'&&!internalTraffic(req))event('store_view');const h={...headers,'Content-Type':'text/html; charset=utf-8'};if(!browser)h['Set-Cookie']='sf_prod='+crypto.randomBytes(32).toString('hex')+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800';res.writeHead(200,h);return res.end(req.method==='HEAD'?undefined:storefront(u.pathname.split('/')[1],u.searchParams.get('product')))}
 if(req.method==='GET'&&u.pathname==='/recover.js'){res.writeHead(200,{...headers,'Content-Type':'application/javascript'});return res.end("const t=location.hash.slice(1);history.replaceState(null,'','/recover');if(t)fetch('/api/recover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t})}).then(async r=>{const d=await r.json();if(r.ok)location.replace(d.url);else document.getElementById('recovery-status').textContent='This order link is invalid, expired, or temporarily unavailable.'}).catch(()=>{document.getElementById('recovery-status').textContent='Recovery temporarily unavailable. Reopen your original private link to retry.'});")}
 if(req.method==='GET'&&u.pathname==='/recover')return page(res,200,'<div class="eyebrow">Order access</div><h1>Recover your downloads</h1><p id="recovery-status">Open the private link from your original order confirmation or receipt to access your files.</p><script src="/recover.js" defer></script><a href="/">Back to shop</a>');
 if(req.method==='POST'&&u.pathname==='/api/recover'){
@@ -1119,6 +1132,18 @@ new (require('node:vm').Script)(analyticsScript());
 // Build each multi-megabyte page once for the startup assertions. The HTTP tests
 // below still exercise the real storefront handlers independently.
 const testHomeHtml=storefront(),testChairsHtml=storefront('chairs'),testSofasHtml=storefront('sofas');
+// Test every published item instead of checking hardcoded detail calls.
+for(const item of storefrontCatalog){
+ const url=storeDomain+'/'+shopCollection(item)+'?product='+item.id;
+ assert.equal(testHomeHtml.includes('"url":"'+url+'"'),!!item.active);
+ if(item.active){
+  const head=sharing.decorate('<title>List</title><meta name="description" content="">',item.id);
+  assert(head.includes('<meta property="og:url" content="'+url+'">'));
+  assert(head.includes('<link rel="canonical" href="'+url+'">'));
+ }
+}
+assert.equal(testHomeHtml.split('data-share="${esc(p.id)}"').length-1,3);
+assert(testHomeHtml.includes('if (shareLinks.has(incoming)) detail(incoming)'));
 assert(testHomeHtml.includes('const outbound='));
 
 for(const current of [storeDomain,previousStore]){
@@ -1173,7 +1198,6 @@ assert(validCart({ids:[BENTWOOD_LISTING.id],requestId:crypto.randomUUID()}));
 assert.equal(total(itemsFor([BENTWOOD_LISTING.id])),299);
 assert(testHomeHtml.includes(BENTWOOD_LISTING.name));
 assert.equal(BRANDED_PREVIEW[BENTWOOD_LISTING.id].source,BENTWOOD_PREVIEW);
-assert(testHomeHtml.includes('detail("'+BENTWOOD_LISTING.id+'")'));
 const bentwoodSpecs=require("node:vm").runInNewContext("("+productSpecs.toString()+")(listing)",{listing:BENTWOOD_LISTING,esc:s=>String(s)});
 assert(bentwoodSpecs.includes(BENTWOOD_REAR_URL));
 assert(bentwoodSpecs.includes(BENTWOOD_CAD_URL));
@@ -1184,7 +1208,6 @@ assert(validCart({ids:[SOFA_LISTING.id],requestId:crypto.randomUUID()}));
 assert.equal(total(itemsFor([SOFA_LISTING.id])),299);
 assert(!isChair(SOFA_LISTING));
 assert(testHomeHtml.includes(SOFA_LISTING.name));
-assert(testHomeHtml.includes('detail("'+SOFA_LISTING.id+'")'));
 assert.equal(checkoutForm(browser,itemsFor([SOFA_LISTING.id])).get('line_items[0][price]'),PRODUCTS[SOFA_LISTING.id].price);
 const sofaSession={...s,amount_total:299,metadata:{...s.metadata,items:SOFA_LISTING.id},payment_intent:{...s.payment_intent,amount_received:299}};
 assert(paid(sofaSession,{has_more:false,data:[{price:{id:PRODUCTS[SOFA_LISTING.id].price},quantity:1,amount_total:299}]},browser));
@@ -1194,7 +1217,6 @@ assert.equal(Math.round(SECTIONAL_LISTING.price*100),PRODUCTS[SECTIONAL_LISTING.
 assert(isSofa(SECTIONAL_LISTING));
 assert(!isChair(SECTIONAL_LISTING));
 assert(testHomeHtml.includes(SECTIONAL_LISTING.name));
-assert(testHomeHtml.includes('detail("'+SECTIONAL_LISTING.id+'")'));
 assert(!testHomeHtml.includes(PRODUCTS[SECTIONAL_LISTING.id].files[0].file));
 const sectionalSpecs=require("node:vm").runInNewContext("("+productSpecs.toString()+")(listing)",{listing:SECTIONAL_LISTING,esc:s=>String(s)});
 assert(sectionalSpecs.includes('/preview/stone-gray-cloud-sectional-views.jpg'));
@@ -1224,7 +1246,6 @@ assert.equal(total(itemsFor([TUFTED_LISTING.id])),299);
 assert.equal(Math.round(TUFTED_LISTING.price*100),PRODUCTS[TUFTED_LISTING.id].amount);
 assert(!isChair(TUFTED_LISTING));
 assert(testHomeHtml.includes(TUFTED_LISTING.name));
-assert(testHomeHtml.includes('detail("'+TUFTED_LISTING.id+'")'));
 assert(!testHomeHtml.includes(PRODUCTS[TUFTED_LISTING.id].files[0].file));
 const tuftedSpecs=require("node:vm").runInNewContext("("+productSpecs.toString()+")(listing)",{listing:TUFTED_LISTING,esc:s=>String(s)});
 assert(tuftedSpecs.includes('/preview/cognac-tufted-sofa-views.jpg'));
@@ -1237,14 +1258,22 @@ assert(validCart({ids:[CLUB_LISTING.id],requestId:crypto.randomUUID()}));
 assert.equal(total(itemsFor([CLUB_LISTING.id])),299);
 assert(testHomeHtml.includes(CLUB_LISTING.name));
 assert.equal(BRANDED_PREVIEW[CLUB_LISTING.id].source,CLUB_PREVIEW);
-assert(testHomeHtml.includes('detail("'+CLUB_LISTING.id+'")'));
 assert.equal(checkoutForm(browser,itemsFor([CLUB_LISTING.id])).get('line_items[0][price]'),PRODUCTS[CLUB_LISTING.id].price);
 assert(validCart({ids:[CANE_LISTING.id],requestId:crypto.randomUUID()}));
 assert.equal(total(itemsFor([CANE_LISTING.id])),299);
 assert(testHomeHtml.includes(CANE_LISTING.name));
 assert.equal(checkoutForm(browser,itemsFor([CANE_LISTING.id])).get('line_items[0][price]'),PRODUCTS[CANE_LISTING.id].price);
 const sample=PRODUCTS.sample;assert(paid({...s,amount_total:0,metadata:{...s.metadata,items:'sample'},payment_status:'no_payment_required',payment_intent:null},{has_more:false,data:[{price:{id:sample.price},quantity:1,amount_total:0}]},browser));
-assert(!validCart({ids:['invalid'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['frame'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['crest'],requestId:crypto.randomUUID()}));assert(itemsFor(['frame','crest']));assert(!validCart({ids:['floral','floral'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['floral'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['wallpaper-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['textures'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['marble'],requestId:crypto.randomUUID()}));assert(itemsFor(['marble']));assert(!validCart({ids:['deco-wallpaper','metal-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-wallpaper'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['lamps'],requestId:crypto.randomUUID()}));for(const retired of ['deco','georgian','ornament','victorian']){assert(!validCart({ids:[retired],requestId:crypto.randomUUID()}));assert(itemsFor([retired]));}assert(!validCart({ids:['victorian-bundle'],requestId:crypto.randomUUID()}));assert(itemsFor(['lamps','victorian-bundle']));assert(validCart({ids:['metal-bundle'],requestId:crypto.randomUUID()}));assert(itemsFor(['deco-wallpaper','deco-bundle']));assert(testHomeHtml.includes('["marble","frame","crest","floral","wallpaper-bundle","textures","deco-wallpaper","deco-bundle","lamps","victorian-bundle","deco","georgian","ornament","victorian"].includes(p.id)'));assert.equal(checkoutForm(browser,items).get('line_items[1][price]'),items[1].price);
+assert(!validCart({ids:['invalid'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['frame'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['crest'],requestId:crypto.randomUUID()}));assert(itemsFor(['frame','crest']));assert(!validCart({ids:['floral','floral'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['floral'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['wallpaper-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['textures'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['marble'],requestId:crypto.randomUUID()}));assert(itemsFor(['marble']));assert(!validCart({ids:['deco-wallpaper','metal-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-wallpaper'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['deco-bundle'],requestId:crypto.randomUUID()}));assert(!validCart({ids:['lamps'],requestId:crypto.randomUUID()}));for(const retired of ['deco','georgian','ornament','victorian']){assert(!validCart({ids:[retired],requestId:crypto.randomUUID()}));assert(itemsFor([retired]));}assert(!validCart({ids:['victorian-bundle'],requestId:crypto.randomUUID()}));assert(itemsFor(['lamps','victorian-bundle']));assert(validCart({ids:['metal-bundle'],requestId:crypto.randomUUID()}));assert(itemsFor(['deco-wallpaper','deco-bundle']));
+const browserListings=JSON.parse(testHomeHtml.split('const SEED=')[1].split('; const live=')[0]);
+for(const id of ['marble','frame','crest','floral','wallpaper-bundle','textures','deco-wallpaper','deco-bundle','lamps','victorian-bundle','deco','georgian','ornament','victorian']){
+ assert.equal(browserListings.find(item=>item.id===id)?.active,false);
+}
+for(const item of browserListings.filter(p=>p.active)){
+ assert(validCart({ids:[item.id],requestId:crypto.randomUUID()}));
+ assert.equal(Math.round(item.price*100),PRODUCTS[item.id].amount);
+}
+assert.equal(checkoutForm(browser,items).get('line_items[1][price]'),items[1].price);
 const fake=async(m,p)=>p==='account'?{id:ACCOUNT,charges_enabled:true}:p.startsWith('prices/')?(()=>{const x=Object.values(PRODUCTS).find(x=>x.price===p.slice(7));return{id:x.price,active:true,livemode:true,type:'one_time',unit_amount:x.amount,currency:'usd'}})():p.includes('/line_items')?lines:s;
 assert(await preflight(Object.values(PRODUCTS),fake,async()=>true));await assert.rejects(()=>preflight(items,async()=>({id:'wrong'}),async()=>true));assert(await verify(id,browser,fake));assert(!await verify(id,'b'.repeat(64),fake));
 const server=makeServer({configured:()=>true,enabled:()=>false,stripe:fake,checkFiles:async()=>true,openFile:async f=>{assert([...Object.values(SOFA_ART),CHAIR_PREVIEW,FLORAL_ARCHIVE_PREVIEW,WINGBACK_PREVIEW,CANE_PREVIEW,CLUB_PREVIEW,BENTWOOD_PREVIEW,BENTWOOD_REAR_PREVIEW,BENTWOOD_CAD_PREVIEW,...Object.values(CENTRAL_PREVIEWS)].includes(f));return new Response(Buffer.alloc(f.size,f===CHAIR_PREVIEW?11:f===WINGBACK_PREVIEW?33:22)).body}});await new Promise(r=>server.listen(0,'127.0.0.1',r));try{const base='http://127.0.0.1:'+server.address().port,headers={cookie:'sf_prod='+browser};assert.equal((await fetch(base+'/api/checkout',{method:'POST'})).status,503);assert.equal((await fetch(base+'/download?session_id='+id+'&file=0')).status,403);for(const [url,byte] of [[CANE_LISTING.image,22],[WINGBACK_LISTING.image,33],[CHAIR_LISTING.image,11],[FLORAL_ARCHIVE_LISTING.image,22],['/preview/amish-shaker-chair.jpg',11]]){
@@ -1268,6 +1297,18 @@ for(const name of ['Chairs','Sofas']){
  }
 }
 const homeResponse=await fetch(base+'/');assert.equal(homeResponse.status,200);assert((await homeResponse.text()).includes('const collectionPage="";'));
+for(const item of [CHAIR_LISTING,SOFA_LISTING,{id:'sample'},{id:'metal-bundle'}]){
+ const url='/'+shopCollection(item)+'?product='+item.id;
+ const page=await (await fetch(base+url+'&utm_source=facebook')).text();
+ assert(page.includes('<meta property="og:url" content="'+storeDomain+url+'">'));
+ const imagePath='/social/'+item.id+'.jpg';
+ assert(page.includes('<meta property="og:image" content="'+storeDomain+imagePath+'">'));
+ const social=await fetch(base+imagePath);
+ assert.equal(social.status,200);assert.equal(social.headers.get('content-type'),'image/jpeg');
+ assert.equal(Buffer.from(await social.arrayBuffer()).readUInt16BE(0),0xffd8);
+}
+assert(!(await (await fetch(base+'/?product=marble')).text()).includes('property="og:url"'));
+assert.equal((await fetch(base+'/social/marble.jpg')).status,404);
 const floral=await fetch(base+'/preview/branded/floral-archive.svg');
 assert.equal(floral.status,200);
 assert((await floral.text()).includes('data:image/jpeg;base64,FhYW'));

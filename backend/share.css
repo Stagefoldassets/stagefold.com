@@ -1,0 +1,58 @@
+.share-row,.bundle-actions {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.share-row {margin:-6px -5px 2px 0}
+.share-row .tag {margin:0;overflow-wrap:anywhere}
+.bundle-actions {flex-wrap:wrap;justify-content:flex-start}
+button.share-button {
+  display:inline-flex;align-items:center;gap:5px;flex:none;font-size:12px;font-weight:680;
+  color:var(--teal);background:transparent;min-height:34px;border-radius:7px;padding:5px 8px
+}
+button.share-button:hover,button.share-button:focus-visible {color:var(--teal);background:var(--surface)}
+.detail .share-button {position:absolute;right:54px;top:9px;z-index:2;padding-inline:12px;background:var(--paper);border:1px solid var(--line)}
+.detail .share-button:hover {background:var(--surface)}
+body:has(#shareDialog[open]) {overflow:hidden}
+#shareDialog {width:min(454px,calc(100vw - 24px));max-width:none;max-height:90vh;max-height:92dvh;overscroll-behavior:contain;
+  padding:0;color:var(--ink);background:white;border:none;border-radius:16px;box-shadow:0 24px 76px #071c1638}
+#shareDialog::backdrop {background:#0a1e19a3;backdrop-filter:blur(4px)}
+#shareDialog [hidden] {display:none}
+.share-panel {position:relative;padding:26px}
+#shareClose {display:grid;place-items:center;width:36px;height:36px;position:absolute;top:14px;right:14px;background:var(--paper);border-radius:50%;font-size:24px;line-height:1}
+#shareClose:hover {background:var(--surface)}
+#shareHeading {color:var(--teal);letter-spacing:.13em}
+#shareName {margin:9px 26px 20px 0;font-size:clamp(23px,5vw,28px);line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}
+#shareDialog svg {width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#shareDialog [data-paste="direct"] path {stroke:url(#igColor);stroke-width:2}
+.share-link {display:flex;align-items:center;background:var(--paper);padding:4px;gap:6px;border:1px solid var(--line);border-radius:10px}
+#shareUrl {width:0;min-width:0;flex:1;background:none;border:none;padding:6px 7px;font-size:14px;text-overflow:ellipsis;color:#49534e}
+#shareUrl:focus {text-overflow:clip}
+#shareCopy {display:inline-flex;align-items:center;gap:7px;min-height:42px;background:var(--gold);font-size:14px;font-weight:720;padding:10px 14px;border-radius:7px}
+#shareCopy:hover {background:#c7df64}
+#shareCopy svg {width:17px;height:17px}
+#shareFeedback {background:#edf3e9;border-radius:9px;margin-top:12px;padding:12px 14px;color:var(--teal);font-size:14px}
+#shareStatus {margin:0;line-height:1.4}
+.share-steps {display:flex;flex-wrap:wrap;gap:0 16px}
+.share-steps>* {background:none;padding:10px 0 3px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.share-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+.share-options>* {display:flex;align-items:center;gap:10px;padding:10px 13px;text-align:left;min-height:50px;line-height:1.2;font-size:14px;
+  font-weight:640;background:white;border:1px solid var(--line);border-radius:9px}
+.share-options>*:hover,.share-options>[aria-pressed="true"] {background:var(--paper);border-color:#93a292}
+.share-options:has(#shareNative[hidden]) #shareEmail {grid-column:1/-1;justify-content:center}
+@media(max-width:500px) {
+  .share-panel {padding:20px 16px}
+  .share-options {gap:7px}
+  .share-options>* {padding:9px 8px;font-size:13px;gap:7px}
+  #shareCopy {padding-inline:10px}
+  #shareUrl {font-size:16px}
+  .share-row {gap:2px}
+  .share-row .share-button {font-size:11px;gap:4px;padding:5px}
+  .share-row svg {width:15px}
+}
+/* Leave room for both fixed controls above the scrollable product preview. */
+.modal:has(.detail) {padding-top:52px}
+.modal:has(.detail) #modalContent {max-height:calc(92dvh - 77px)}
+@media(max-width:760px) {
+  .modal:has(.detail) #modalContent {max-height:calc(94dvh - 68px)}
+}
+@media(max-width:380px) {
+  .share-row .share-button {font-size:0;gap:0;min-width:34px;justify-content:center}
+  .share-row .share-button svg {width:17px}
+}
