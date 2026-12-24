@@ -558,7 +558,18 @@ function productImageViewer(){
  const css=document.createElement('style');
  css.textContent=`
  .detail .sf-preview-trigger{display:block;width:100%;background:var(--teal);color:var(--paper);padding:0;position:relative;cursor:zoom-in;text-align:center}
- .detail .sf-preview-trigger img{display:block;width:100%;object-fit:contain}
+ /* Reserve space for the enlarge label and purchase row, even on short screens. */
+ .detail .sf-preview-trigger img{display:block;width:100%;object-fit:contain;max-height:min(65dvh,calc(92dvh - 189px))}
+ .sf-purchase{display:flex;align-items:center;gap:16px;margin-top:12px}
+ .sf-purchase .price{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.04em;white-space:nowrap}
+ .sf-purchase .btn{flex:1;width:auto;margin:0;min-height:46px;font-size:14px}
+ @media(min-width:761px){.sf-preview-panel{position:sticky;top:0}}
+ @media(max-width:760px){
+  .detail .sf-preview-trigger img{max-height:min(48dvh,calc(94dvh - 180px))}
+  .sf-purchase{gap:12px}
+  .sf-purchase .price{font-size:22px}
+  .sf-purchase .btn{padding-inline:10px}
+ }
  .sf-preview-label{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;font-size:12px;letter-spacing:.04em;background:var(--teal);color:var(--paper)}
  .sf-viewer{border:1px solid var(--gold);padding:0;background:var(--ink);color:var(--paper);width:min(96vw,1500px);max-width:96vw;height:92vh;height:92dvh;max-height:92vh;max-height:92dvh;overflow:hidden;margin:auto}
  .sf-viewer[open]{display:flex;flex-direction:column}
@@ -589,7 +600,37 @@ function productImageViewer(){
  dialog.addEventListener('close',()=>{fit();large.removeAttribute('src');if(trigger?.isConnected)trigger.focus();trigger=null});
  zoom.addEventListener('click',()=>{if(body.classList.contains('zoomed')){fit();return}const width=large.getBoundingClientRect().width;if(!width)return;body.classList.add('zoomed');large.style.width=Math.ceil(Math.max(width*2,large.naturalWidth))+'px';zoom.textContent='Fit to screen';zoom.setAttribute('aria-pressed','true')});
  const originalDetail=detail;
- detail=function(id){originalDetail(id);if(!get(id)?.active)return;const img=document.querySelector('#modalContent .detail > img');if(!img)return;const button=document.createElement('button');button.type='button';button.className='sf-preview-trigger';button.setAttribute('aria-label','Enlarge '+img.alt);button.setAttribute('aria-haspopup','dialog');img.before(button);button.append(img);const label=document.createElement('span');label.className='sf-preview-label';label.textContent='⤢  Click to enlarge preview';button.append(label);button.addEventListener('click',()=>openPreview(img,button))};
+ detail=function(id){
+  originalDetail(id);
+  if(!get(id)?.active)return;
+  const product=document.querySelector('#modalContent .detail');
+  const img=product?.querySelector(':scope > img');
+  if(!img)return;
+  const panel=document.createElement('div');
+  panel.className='sf-preview-panel';
+  img.before(panel);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='sf-preview-trigger';
+  button.setAttribute('aria-label','Enlarge '+img.alt);
+  button.setAttribute('aria-haspopup','dialog');
+  const label=document.createElement('span');
+  label.className='sf-preview-label';
+  label.textContent='⤢  Click to enlarge preview';
+  button.append(img,label);
+  button.addEventListener('click',()=>openPreview(img,button));
+  panel.append(button);
+
+  // Move the existing controls so prices, bag state and click handling stay in sync.
+  const price=product.querySelector('.price'),addButton=product.querySelector('[data-add]');
+  if(price&&addButton){
+   const row=document.createElement('div');
+   row.className='sf-purchase';
+   addButton.classList.remove('dark');
+   row.append(price,addButton);
+   panel.append(row);
+  }
+ };
 }
 
 // First-party analytics; the checkout cookie is never used as an analytics identifier.
@@ -948,7 +989,6 @@ const specStyle=`<style>
 .file-specs .spec-facts{background:var(--paper);padding:7px 12px;border-radius:7px}
 .file-specs .spec-facts>div{padding:3px 0;border:none}
 .file-specs .spec-note{font-size:13px;color:#49534e}
-@media(min-width:761px){.detail .sf-preview-trigger{position:sticky;top:0}}
 @media(max-width:480px){.file-specs dl>div{grid-template-columns:5.3em minmax(0,1fr)}.file-specs .spec-facts{padding:6px 8px}}
 </style>`;
 function isChair(p){return p.category==='Furniture'&&/chair/i.test(p.name)}
