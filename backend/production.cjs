@@ -1387,6 +1387,7 @@ const storefrontCatalog=[
 ].map(p=>hiddenIds.has(p.id)?{...p,active:false}:['floral-archive','london','gold','railings'].includes(p.id)?{...p,price:9}:p)
  .map(p=>shopCollection(p)?{...p,room:productRoom(p)}:p);
 const storeTemplate=template.slice(0,seedStart)+JSON.stringify(storefrontCatalog).replaceAll('<','\\u003c')+template.slice(seedEnd);
+const promo=require('./promo.cjs');
 const sharing=require('./sharing.cjs').createSharing(storefrontCatalog,storeDomain,shopCollection,p=>productSpecs(p,true));
 
 const seoEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1487,6 +1488,7 @@ function storefront(collection='',productId=null){
  const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
  raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script><script>('+installWebsiteShare.toString()+')();</script></body>');
  raw=raw.replace('</head>',()=>seoStyles+(collection?'':'<meta name="google-site-verification" content="gWCZIO1Kxx2k1DbDAsIvuOODFqIVJ4X3ebeufmwTCG0">')+'</head>').replace('<section class="section bundle-section" id="bundles">',()=>seoDirectory(collection)+'<section class="section bundle-section" id="bundles">');
+ if(!collection)raw=promo.decorate(raw);
  // The catalog layout is identical for every product in this collection during tests.
  if(testLayouts)testLayouts.set(layoutKey,raw);
  }
@@ -1514,6 +1516,7 @@ const previewCache=createPublicPreviewCache(storage,download);
 const server=http.createServer(async(req,res)=>{let stage='request';try{const u=new URL(req.url,'http://localhost'),browser=cookie(req);
 const nextStore=storefrontRedirect(req,u);
 if(nextStore){res.writeHead(302,{...headers,Location:nextStore});return res.end()}
+if(u.pathname.startsWith('/promo/')&&await promo.serve(req,res,u.pathname,headers))return;
 if(['GET','HEAD'].includes(req.method)&&(u.pathname==='/robots.txt'||u.pathname==='/sitemap.xml')){
  const xml=u.pathname==='/sitemap.xml';res.writeHead(200,{...headers,'Content-Type':xml?'application/xml; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600'});
  return res.end(req.method==='HEAD'?undefined:xml?seoSitemap():seoRobots());
@@ -1665,6 +1668,8 @@ assert(!seoSitemap().includes('/products/marble'));
 assert(seoCategoryPage(seoGroups[2]).includes('Antique Bronze Patio'));
 assert(!seoCategoryPage(seoGroups[2]).includes('Black Quilted Executive Chair'));
 
+assert(testHomeHtml.includes('class="dds-film"'));
+for(const page of [testChairsHtml,testSofasHtml,testTablesHtml])assert(!page.includes('class="dds-film"'));
 assert(testHomeHtml.includes('From first concept <em>to final drawing.</em>'));
 assert(testHomeHtml.includes('aria-label="The complete design workflow"'));
 assert(testHomeHtml.includes('One asset. Every stage of design.'));
@@ -1927,6 +1932,18 @@ const homeResponse=await fetch(base+'/');assert.equal(homeResponse.status,200);c
 const firstPreview=await fetch(base+SOFA_LISTING.image);assert.equal(firstPreview.status,200);const firstBytes=Buffer.from(await firstPreview.arrayBuffer());const cacheEtag=firstPreview.headers.get('etag');
 const secondPreview=await fetch(base+SOFA_LISTING.image+'?retry=1');assert.equal(secondPreview.headers.get('x-preview-cache'),'HIT');assert.deepEqual(Buffer.from(await secondPreview.arrayBuffer()),firstBytes);
 assert.equal((await fetch(base+SOFA_LISTING.image,{headers:{'If-None-Match':cacheEtag}})).status,304);
+for(const asset of ['dds-promo-wide','dds-promo-tall','dds-reel']){
+ const url=base+'/promo/'+asset+'.mp4';
+ const meta=await fetch(url,{method:'HEAD'});
+ assert.equal(meta.status,200);
+ assert.equal(meta.headers.get('content-type'),'video/mp4');
+ const first=await fetch(url,{headers:{Range:'bytes=0-11'}});
+ assert.equal(first.status,206);
+ assert.equal(first.headers.get('content-range'),'bytes 0-11/'+meta.headers.get('content-length'));
+ assert.equal(Buffer.from(await first.arrayBuffer()).toString('ascii',4,8),'ftyp');
+ assert.equal((await fetch(url,{headers:{Range:'bytes=999999999-'}})).status,416);
+}
+assert.equal((await fetch(base+'/promo/production.cjs')).status,404);
 const headPreview=await fetch(base+SOFA_LISTING.image,{method:'HEAD'});assert.equal(headPreview.status,200);assert.equal(headPreview.headers.get('content-length'),String(firstBytes.length));
 for(const item of [CARAMEL_LISTING,CHAIR_LISTING,SOFA_LISTING,{id:'sample'},{id:'metal-bundle'}]){
  const url='/'+shopCollection(item)+'?product='+item.id;
