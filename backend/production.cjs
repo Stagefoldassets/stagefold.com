@@ -1348,6 +1348,15 @@ const collectionStyle=`<style>
 </style>`;
 
 // Use the same published catalog for cards, direct links and social previews.
+function installWebsiteShare(){
+ const button=document.getElementById('websiteShare');if(!button)return;
+ const url='https://digitaldesignsupply.com/';
+ button.addEventListener('click',async()=>{
+  if(typeof navigator.share==='function'){try{await navigator.share({title:'Digital Design Supply',text:'Digital design assets from first concept to final drawing.',url});return}catch(error){if(error?.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);button.textContent='Copied!';button.setAttribute('aria-label','Website link copied');setTimeout(()=>{button.textContent='Share';button.setAttribute('aria-label','Share website')},2000)}
+  catch{window.prompt('Copy the Digital Design Supply website link:',url)}
+ });
+}
 const template=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace('<link rel="icon" type="image/svg+xml" href="/dds-mark.svg">','<link rel="icon" type="image/svg+xml" href="/dds-mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
 const seedStart=template.indexOf('const SEED=')+'const SEED='.length;
 const seedEnd=template.indexOf('; const live=',seedStart);
@@ -1443,7 +1452,7 @@ function storefront(collection='',productId=null){
  if(!raw){
  const title=collection==='tables'?'Tables':collection==='sofas'?'Sofas':'Chairs';
  const singular=title.toLowerCase().slice(0,-1);
- raw=storeTemplate.replace("${members.slice(0,4).map",()=>"${p.id===\"spool-201-202-outdoor-set\"?'<img style=\"grid-column:1/-1;object-fit:contain;background:white\" src=\"/preview/spool-201-202-outdoor-set.jpg\" alt=\"Spool 201 and 202 set\">':members.slice(0,4).map").replace("${members.length} collections",()=>"${members.length} ${p.id===\"spool-201-202-outdoor-set\"?\"pieces\":\"collections\"}").replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
+ raw=storeTemplate.replace("${members.slice(0,4).map",()=>"${p.id===\"spool-201-202-outdoor-set\"?'<img style=\"grid-column:1/-1;object-fit:contain;background:white\" src=\"/preview/spool-201-202-outdoor-set.jpg\" alt=\"Spool 201 and 202 set\">':members.slice(0,4).map").replace("${members.length} collections",()=>"${members.length} ${p.id===\"spool-201-202-outdoor-set\"?\"pieces\":\"collections\"}").replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('<a href="#about">About</a></nav>','<a href="#about">About</a><button type="button" id="websiteShare" aria-label="Share website">Share</button></nav>').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
  .replace('function initFilters(){',()=>[isChair,isSofa,shopCollection,groupShopItems,collectionCards,chairCollectionCard,sofaCollectionCard,tableCollectionCard].map(f=>f.toString()).join('\n')+'\nconst tableCropIds='+JSON.stringify(Object.keys(TABLE_COLLECTION_CROPS))+';\nconst collectionPage='+JSON.stringify(collection)+';\nfunction initFilters(){')
  .replace("catalog.filter(p=>p.active&&p.kind!=='bundle').map(p=>p[k])","catalog.filter(p=>p.active&&p.kind!=='bundle'&&(!collectionPage||shopCollection(p)===collectionPage)).map(p=>p[k])")
  .replace(".toLowerCase().includes(q)));$('count').textContent=list.length+' '+(list.length===1?'collection':'collections');",
@@ -1470,7 +1479,7 @@ function storefront(collection='',productId=null){
   raw=raw.replace('<span id="count" aria-live="polite"></span></div><div class="filters"','<span id="count" aria-live="polite"></span></div><p class="collection-intro">From concept to final drawing, explore coordinated models, images and drafting assets. See each product for its complete list of included formats.</p><div class="filters"');
  }
  const script='<script>catalog=SEED;bag=bag.filter(id=>catalog.some(p=>p.id===id&&p.active));save("sf-bag",bag);const originalCart=cart;cart=function(){originalCart();const b=$("checkout");if(b){b.textContent="Checkout";const p=b.parentElement.querySelector("p.muted");if(p)p.textContent="USD · digital downloads after verified checkout."}};$("cartBtn").onclick=cart;checkout=async function(){const msg=$("checkoutMessage"),b=$("checkout");b.disabled=true;try{const requestId=crypto.randomUUID();const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:bag,requestId})});const d=await r.json();if(!r.ok)throw Error(d.error);location.assign(d.url)}catch(e){msg.textContent=e.message;b.disabled=false}};const owner=$("adminBtn");if(owner)owner.style.display="none";$("demoBanner").textContent='+JSON.stringify(enabled()?'Secure Stripe checkout · instant digital delivery.':'Checkout is temporarily closed.')+';initFilters();render();</script>';
- raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script></body>');
+ raw=raw.replace(/<footer\b/i,()=>feedbackInvite+'<footer').replace(/function track\(type,id=''\)\{[^\n]+\}/,()=> 'function track(type,id=\'\'){if(window.sfAnalytics)window.sfAnalytics(type,id);else (window.sfPendingAnalytics=window.sfPendingAnalytics||[]).push([type,id])}').replace('</body>',script+'<script>('+productImageViewer.toString()+')();</script>'+analyticsNotice+'<script>'+analyticsScript()+'for(const a of (window.sfPendingAnalytics||[]))window.sfAnalytics(...a);delete window.sfPendingAnalytics;</script><script>('+installWebsiteShare.toString()+')();</script></body>');
  raw=raw.replace('</head>',()=>seoStyles+(collection?'':'<meta name="google-site-verification" content="gWCZIO1Kxx2k1DbDAsIvuOODFqIVJ4X3ebeufmwTCG0">')+'</head>').replace('<section class="section bundle-section" id="bundles">',()=>seoDirectory(collection)+'<section class="section bundle-section" id="bundles">');
  // The catalog layout is identical for every product in this collection during tests.
  if(testLayouts)testLayouts.set(layoutKey,raw);
@@ -1639,6 +1648,7 @@ new (require('node:vm').Script)(analyticsScript());
 // Build each multi-megabyte page once for the startup assertions. The HTTP tests
 // below still exercise the real storefront handlers independently.
 const testHomeHtml=storefront(),testChairsHtml=storefront('chairs'),testSofasHtml=storefront('sofas'),testTablesHtml=storefront('tables');
+for(const html of [testHomeHtml,testChairsHtml,testSofasHtml,testTablesHtml]){assert(html.includes('id="websiteShare"'));assert(html.includes('navigator.share'));assert(html.includes('navigator.clipboard.writeText'))}
 assert(testHomeHtml.includes('3D Models, CAD &amp; Set Design Assets'));
 assert(testHomeHtml.includes('href="/landscape-design-assets"'));
 assert(testChairsHtml.includes('href="/products/amish-shaker-chair"'));
