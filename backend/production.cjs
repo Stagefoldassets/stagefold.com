@@ -1287,6 +1287,12 @@ function chairCollectionCard(chairs){
   '<div class="cardbody"><div class="tag">Furniture</div><div class="prodmeta"><h3>Chairs</h3></div><div class="sub">'+chairs.length+' individual '+(chairs.length===1?'chair':'chairs')+'</div><div class="card-actions"><span class="mini primary">View collection <span aria-hidden="true">→</span></span></div></div></a>';
 }
 const collectionStyle=`<style>
+.nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;justify-self:end;min-width:0}
+.website-share{width:42px;height:42px;display:inline-grid;place-items:center;flex:0 0 auto;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px}
+.website-share:hover,.website-share[data-copied="true"]{background:var(--surface)}
+.website-share .share-confirmation,.website-share[data-copied="true"] .share-symbol{display:none}
+.website-share[data-copied="true"] .share-confirmation{display:block}
+@media(max-width:760px){.nav-actions{grid-column:2;grid-row:1;gap:6px}.website-share{width:42px;height:42px}}
 .tables-collection .tables-collection-art{display:grid;grid-template-columns:repeat(var(--table-columns),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;padding:10px;background:#f3eee7}
 .table-tile{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;background:#fff}
 .tables-collection .table-tile img{display:block;position:static;width:100%;height:100%;object-fit:contain;transform:none!important}
@@ -1353,7 +1359,7 @@ function installWebsiteShare(){
  const url='https://digitaldesignsupply.com/';
  button.addEventListener('click',async()=>{
   if(typeof navigator.share==='function'){try{await navigator.share({title:'Digital Design Supply',text:'Digital design assets from first concept to final drawing.',url});return}catch(error){if(error?.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(url);button.textContent='Copied!';button.setAttribute('aria-label','Website link copied');setTimeout(()=>{button.textContent='Share';button.setAttribute('aria-label','Share website')},2000)}
+  try{await navigator.clipboard.writeText(url);button.dataset.copied='true';button.setAttribute('aria-label','Website link copied');button.title='Website link copied';setTimeout(()=>{delete button.dataset.copied;button.setAttribute('aria-label','Share website');button.title='Share website'},2000)}
   catch{window.prompt('Copy the Digital Design Supply website link:',url)}
  });
 }
@@ -1452,7 +1458,7 @@ function storefront(collection='',productId=null){
  if(!raw){
  const title=collection==='tables'?'Tables':collection==='sofas'?'Sofas':'Chairs';
  const singular=title.toLowerCase().slice(0,-1);
- raw=storeTemplate.replace("${members.slice(0,4).map",()=>"${p.id===\"spool-201-202-outdoor-set\"?'<img style=\"grid-column:1/-1;object-fit:contain;background:white\" src=\"/preview/spool-201-202-outdoor-set.jpg\" alt=\"Spool 201 and 202 set\">':members.slice(0,4).map").replace("${members.length} collections",()=>"${members.length} ${p.id===\"spool-201-202-outdoor-set\"?\"pieces\":\"collections\"}").replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('<a href="#about">About</a></nav>','<a href="#about">About</a><button type="button" id="websiteShare" aria-label="Share website">Share</button></nav>').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
+ raw=storeTemplate.replace("${members.slice(0,4).map",()=>"${p.id===\"spool-201-202-outdoor-set\"?'<img style=\"grid-column:1/-1;object-fit:contain;background:white\" src=\"/preview/spool-201-202-outdoor-set.jpg\" alt=\"Spool 201 and 202 set\">':members.slice(0,4).map").replace("${members.length} collections",()=>"${members.length} ${p.id===\"spool-201-202-outdoor-set\"?\"pieces\":\"collections\"}").replace('<button type="button" data-cat="Wallpaper"', '<button type="button" data-cat="Furniture" aria-pressed="false">Furniture</button><button type="button" data-cat="Wallpaper"').replace('<button type="button" class="bag" id="cartBtn" aria-label="Shopping bag">Bag <span id="bagCount">0</span></button>','<div class="nav-actions"><button type="button" id="websiteShare" class="website-share" aria-label="Share website" title="Share website"><svg class="share-symbol" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><svg class="share-confirmation" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="bag" id="cartBtn" aria-label="Shopping bag">Bag <span id="bagCount">0</span></button></div>').replace('</head>',()=>specStyle+collectionStyle+'<script>('+previewRecovery.toString()+')();</script></head>')
  .replace('function initFilters(){',()=>[isChair,isSofa,shopCollection,groupShopItems,collectionCards,chairCollectionCard,sofaCollectionCard,tableCollectionCard].map(f=>f.toString()).join('\n')+'\nconst tableCropIds='+JSON.stringify(Object.keys(TABLE_COLLECTION_CROPS))+';\nconst collectionPage='+JSON.stringify(collection)+';\nfunction initFilters(){')
  .replace("catalog.filter(p=>p.active&&p.kind!=='bundle').map(p=>p[k])","catalog.filter(p=>p.active&&p.kind!=='bundle'&&(!collectionPage||shopCollection(p)===collectionPage)).map(p=>p[k])")
  .replace(".toLowerCase().includes(q)));$('count').textContent=list.length+' '+(list.length===1?'collection':'collections');",
@@ -1648,7 +1654,7 @@ new (require('node:vm').Script)(analyticsScript());
 // Build each multi-megabyte page once for the startup assertions. The HTTP tests
 // below still exercise the real storefront handlers independently.
 const testHomeHtml=storefront(),testChairsHtml=storefront('chairs'),testSofasHtml=storefront('sofas'),testTablesHtml=storefront('tables');
-for(const html of [testHomeHtml,testChairsHtml,testSofasHtml,testTablesHtml]){assert(html.includes('id="websiteShare"'));assert(html.includes('navigator.share'));assert(html.includes('navigator.clipboard.writeText'))}
+for(const html of [testHomeHtml,testChairsHtml,testSofasHtml,testTablesHtml]){assert(html.includes('id="websiteShare"'));assert(/<div class="nav-actions"><button[^>]*id="websiteShare"[\s\S]*?<button[^>]*id="cartBtn"/.test(html));assert(!html.includes('aria-label="Share website">Share</button>'));assert(html.includes('navigator.share'));assert(html.includes('navigator.clipboard.writeText'))}
 assert(testHomeHtml.includes('3D Models, CAD &amp; Set Design Assets'));
 assert(testHomeHtml.includes('href="/landscape-design-assets"'));
 assert(testChairsHtml.includes('href="/products/amish-shaker-chair"'));
