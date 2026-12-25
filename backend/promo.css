@@ -49,3 +49,18 @@
 .dds-film:fullscreen {background:black;border-radius:0;aspect-ratio:auto;height:100%;width:100%}
 .dds-film:fullscreen .dds-film-tools {bottom:max(14px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
 .dds-film:fullscreen button {width:46px;height:46px}
+.dds-film.blocked [data-sound] {width:auto;display:flex;gap:6px;background:var(--gold);color:var(--teal);padding:0 11px;border-radius:22px}
+.dds-film.blocked [data-sound]::after {content:'Turn sound on';font-size:12px;font-weight:700;white-space:nowrap}
+.dds-film.blocked [data-sound]:focus-visible {outline-color:var(--teal)}
+@media(min-width:641px) {
+  .dds-film.blocked:not(:fullscreen) [data-sound] {position:absolute;right:0;bottom:calc(100% + 4px);height:32px}
+}
+@media(max-width:1000px) {
+  .dds-film.blocked:not(:fullscreen) [data-sound]::after {content:'Sound on';font-size:11px}
+  .dds-film.blocked:not(:fullscreen) [data-sound] svg {display:none}
+}
+@media(max-width:640px) {
+  .dds-film.blocked:not(:fullscreen) .dds-film-tools {width:calc(100% - 6px);max-width:154px;justify-content:space-between;bottom:4px}
+  .dds-film.blocked:not(:fullscreen) .dds-film-tools button {height:32px;min-width:24px}
+  .dds-film.blocked:not(:fullscreen) [data-sound] {flex:1 0 auto;padding:0 4px;justify-content:center}
+}

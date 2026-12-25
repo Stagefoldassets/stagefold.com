@@ -21,9 +21,23 @@
     label(sound, video.muted ? 'Turn sound on' : 'Mute video');
     label(expand, document.fullscreenElement === film ? 'Exit full screen' : 'Full screen');
   }
+  let request = 0;
+  function indicateBlocked(value) {
+    film.classList.toggle('blocked', value);
+  }
   function sync() {
-    if (wanted && visible && !document.hidden) video.play().catch(update);
-    else video.pause();
+    const id = ++request;
+    if (wanted && visible && !document.hidden) {
+      // Start with the soundtrack. If the browser requires a gesture for audio,
+      // keep the visual playing and offer a single tap to replay with sound.
+      video.play().catch(error => {
+        if (id !== request || error.name !== 'NotAllowedError' || video.muted) return update();
+        video.muted = true;
+        indicateBlocked(true);
+        update();
+        video.play().catch(update);
+      });
+    } else video.pause();
     update();
   }
   function poster() {
@@ -31,12 +45,16 @@
   }
   poster();
   video.controls = false;
-  video.muted = true;
+  video.muted = false;
   tools.hidden = false;
   function toggle() { wanted = video.paused; sync(); }
-  video.addEventListener('click', toggle);
+  video.addEventListener('click', () => {
+    if (film.classList.contains('blocked')) sound.click();
+    else toggle();
+  });
   play.addEventListener('click', toggle);
   sound.addEventListener('click', () => {
+    indicateBlocked(false);
     video.muted = !video.muted;
     if (!video.muted) {
       if (video.readyState) video.currentTime = 0;
@@ -63,7 +81,7 @@
   reduced.addEventListener('change', () => { if (reduced.matches) { wanted = false; sync(); } });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.15;
       sync();
     }, {threshold:0.15}).observe(film);
   }
