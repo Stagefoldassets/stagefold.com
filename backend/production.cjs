@@ -55,29 +55,29 @@ const BENTWOOD_CAD_PREVIEW=Object.freeze({"file":"id:PVbe0j3d8MEAAAAAAAA9hA","fi
 const BENTWOOD_LISTING=Object.freeze({"id":"dark-mahogany-bentwood-chair","name":"Dark Mahogany Bentwood Chair","era":"Traditional","category":"Furniture","room":"Dining","material":"Dark mahogany-stained wood","price":2.99,"image":"/preview/dark-mahogany-bentwood-chair-v2.jpg","desc":"A classic bentwood chair with a double-loop backrest, recessed round wooden seat, rich woodgrain and a continuous curved under-seat support. The 31.7 MB ZIP includes SketchUp, Blender, FBX, OBJ with MTL and texture, a four-view scaled DXF, five transparent PNGs, STL and 3MF models, and setup notes. Overall size 16.5″ W × 20″ D × 35″ H.","kind":"collection","members":[],"active":true});
 const BENTWOOD_LEGACY_URL='/preview/dark-mahogany-bentwood-chair.jpg',BENTWOOD_REAR_URL='/preview/dark-mahogany-bentwood-chair-rear.jpg',BENTWOOD_CAD_URL='/preview/dark-mahogany-bentwood-chair-cad.png';
 const PRODUCTS=Object.freeze({
-  "spool-201-202-outdoor-set":{"id":"spool-201-202-outdoor-set","name":"Woven Outdoor Lounge Set","price":"price_1UqIRrCHLflCsYNHkd70hNki","amount":499,"currency":"usd","files":[{"filename":"Spool_201_RevB_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA96g","size":40634232},{"filename":"Spool_202_Sofa_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA95g","size":37360646}]},
-  "carver-round-nero-dining-table":{"id":"carver-round-nero-dining-table","name":"Round Ceramic Dining Table","price":"price_1UqGSSCHLflCsYNH3sm0i277","amount":299,"currency":"usd","files":[{"filename":"Carver_Round_Nero_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9yg","size":29928615}]},
-  "carver-round-teak-dining-table":{"id":"carver-round-teak-dining-table","name":"Round Teak Dining Table","price":"price_1UqGSPCHLflCsYNHubmILON0","amount":299,"currency":"usd","files":[{"filename":"Carver_Round_Teak_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9xg","size":32674207}]},
-  "geometric-half-moon-bookcase-set":{"id":"geometric-half-moon-bookcase-set","name":"Geometric Half-Moon Bookcase Set","price":"price_1UqhsfCHLflCsYNHhaAxxUPv","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-VQ","filename":"Half_Moon_Bookcases_Customer.zip","size":37866336}]},
-  "sunmory-tree-bookcase":{"id":"sunmory-tree-bookcase","name":"Tree Bookcase","price":"price_1UqIPmCHLflCsYNHU9YmLSCi","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA97g","filename":"Sunmory_Tree_Bookcase_Customer.zip","size":17896371}]},
-  "antinomia-dining-table":{"id":"antinomia-dining-table","name":"Travertine & Walnut Dining Table","price":"price_1UqGiHCHLflCsYNHoKoYfPdv","amount":299,"currency":"usd","files":[{"filename":"Antinomia_Dining_Table_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA94g","size":95236726}]},
-  "lyncohome-walnut-lift-top-coffee-table":{"id":"lyncohome-walnut-lift-top-coffee-table","name":"Walnut Lift-Top Coffee Table","price":"price_1UqJ7SCHLflCsYNHsCsp97BN","amount":299,"currency":"usd","files":[{"filename":"Lyncohome_Walnut_Lift_Top_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA99g","size":85960582}]},
-  "corvus-oval-dining-table":{"id":"corvus-oval-dining-table","name":"Oval Porcelain Dining Table","price":"price_1UqGQdCHLflCsYNH5d81kIcC","amount":299,"currency":"usd","files":[{"filename":"Corvus_Oval_Dining_Table_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9zA","size":85994609}]},
-  "antique-bronze-patio-table":{"id":"antique-bronze-patio-table","name":"Antique Bronze Patio Table","price":"price_1Uq6ZUCHLflCsYNHvykteDeL","amount":299,"currency":"usd","files":[{"filename":"Antique_Bronze_Patio_Table_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9tw","size":32091251}]},
-  "spool-202-outdoor-sofa":{"id":"spool-202-outdoor-sofa","name":"Woven Two-Seat Outdoor Sofa","price":"price_1UqGkQCHLflCsYNHvWzNZs8I","amount":299,"currency":"usd","files":[{"filename":"Spool_202_Sofa_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA95g","size":37360646}]},
-  "flows-3-seater-outdoor-sofa":{"id":"flows-3-seater-outdoor-sofa","name":"Teak Three-Seat Outdoor Sofa","price":"price_1UqGQJCHLflCsYNHO3l95pYB","amount":299,"currency":"usd","files":[{"filename":"Flows_3_Seater_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9vw","size":36455827}]},
-  "spool-201-outdoor-lounge-chair":{"id":"spool-201-outdoor-lounge-chair","name":"Woven Outdoor Lounge Chair","price":"price_1UqGHUCHLflCsYNHgSL3ogd5","amount":299,"currency":"usd","files":[{"filename":"Spool_201_RevB_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA96g","size":40634232}]},
-  "antique-bronze-patio-chair":{"id":"antique-bronze-patio-chair","name":"Antique Bronze Patio Chair","price":"price_1Uq6ZRCHLflCsYNHsxpHo47T","amount":299,"currency":"usd","files":[{"filename":"Antique_Bronze_Patio_Chair_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9sw","size":18999784}]},
-  "antique-bronze-patio-dining-set": {"id":"antique-bronze-patio-dining-set","name":"Antique Bronze Patio Dining Set","price":"price_1Uq5lRCHLflCsYNHMnMUlKB8","amount":499,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9sg","size":79921666,"filename":"Antique_Bronze_Patio_Dining_Set_Complete.zip"}]},
-  "caramel-tufted-mid-century-armchair": {"id":"caramel-tufted-mid-century-armchair","name":"Caramel Tufted Mid-Century Armchair","price":"price_1Uq4gJCHLflCsYNHdCrJ8jen","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9rQ","size":39331251,"filename":"Caramel_Tufted_Mid_Century_Armchair_Customer.zip"}]},
-  "black-quilted-executive-chair": {"id":"black-quilted-executive-chair","name":"Black Quilted Executive Chair","price":"price_1Uq40mCHLflCsYNHlIYpPBik","amount":299,"currency":"usd","files":[{"filename":"Black_Quilted_Executive_Chair_Customer.zip","file":"id:PVbe0j3d8MEAAAAAAAA9qA","size":36656992}]},
-  "stone-gray-cloud-sectional-with-ottoman": {"id":"stone-gray-cloud-sectional-with-ottoman","name":"Stone Gray Modular Sectional with Ottoman","price":"price_1Uq3w7CHLflCsYNHpFueHU7N","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9pg","filename":"Stone_Gray_Cloud_Sectional_with_Ottoman_Customer.zip","size":55317894}]},
-  "cognac-tufted-mid-century-sofa": {"id":"cognac-tufted-mid-century-sofa","name":"Cognac Tufted Mid-Century Sofa","price":"price_1Uq2UnCHLflCsYNHotSQP74L","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9kQ","filename":"Cognac_Tufted_Mid_Century_Sofa_Customer.zip","size":35506578}]},
-  "cognac-leather-rolled-arm-sofa": {"id":"cognac-leather-rolled-arm-sofa","name":"Cognac Leather Rolled-Arm Sofa","price":"price_1Upz06CHLflCsYNHIEekzqHr","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9jA","filename":"Cognac_Leather_Rolled_Arm_Sofa_84in_Customer.zip","size":83851536}]},
-  "dark-mahogany-bentwood-chair": {"id":"dark-mahogany-bentwood-chair","name":"Dark Mahogany Bentwood Chair","price":"price_1UpkruCHLflCsYNHC6IokkBf","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9hQ","filename":"Dark_Mahogany_Bentwood_Chair_Customer.zip","size":31701844}]},
-  "cognac-leather-rolled-arm-club-chair": {"id":"cognac-leather-rolled-arm-club-chair","name":"Cognac Leather Rolled-Arm Club Chair","price":"price_1UpFz6CHLflCsYNHFFGyncd3","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9YA","filename":"Cognac_Leather_Rolled_Arm_Club_Chair_Customer.zip","size":104648522}]},
-  "victorian-cane-back-armchair": {"id":"victorian-cane-back-armchair","name":"Victorian Cane-Back Armchair","price":"price_1Up2JbCHLflCsYNH6d8Fkh0v","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9PA","filename":"Victorian_Cane_Back_Armchair_Customer.zip","size":68910282}]},
-  "burgundy-wingback-chair": {"id":"burgundy-wingback-chair","name":"Burgundy Rolling Wingback Chair","price":"price_1Uou2TCHLflCsYNHTglPXzXx","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA9Cg","filename":"Burgundy_Wingback_3D_Package_Customer.zip","size":41129833}]},
+  "spool-201-202-outdoor-set":{"id":"spool-201-202-outdoor-set","name":"Woven Outdoor Lounge Set","price":"price_1UqIRrCHLflCsYNHkd70hNki","amount":499,"currency":"usd","files":[{"filename":"Woven_Outdoor_Lounge_Chair_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-UQ","size":40634736},{"filename":"Woven_Two_Seat_Outdoor_Sofa_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-RQ","size":37343126}]},
+  "carver-round-nero-dining-table":{"id":"carver-round-nero-dining-table","name":"Round Ceramic Dining Table","price":"price_1UqGSSCHLflCsYNH3sm0i277","amount":299,"currency":"usd","files":[{"filename":"Round_Ceramic_Dining_Table_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-QA","size":29929001}]},
+  "carver-round-teak-dining-table":{"id":"carver-round-teak-dining-table","name":"Round Teak Dining Table","price":"price_1UqGSPCHLflCsYNHubmILON0","amount":299,"currency":"usd","files":[{"filename":"Round_Teak_Dining_Table_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-Pw","size":32674538}]},
+  "geometric-half-moon-bookcase-set":{"id":"geometric-half-moon-bookcase-set","name":"Geometric Half-Moon Bookcase Set","price":"price_1UqhsfCHLflCsYNHhaAxxUPv","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-aA","filename":"Geometric_Half_Moon_Bookcase_Set_DDS.zip","size":37866564}]},
+  "sunmory-tree-bookcase":{"id":"sunmory-tree-bookcase","name":"Tree Bookcase","price":"price_1UqIPmCHLflCsYNHU9YmLSCi","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-Pg","filename":"Tree_Bookcase_DDS.zip","size":17895278}]},
+  "antinomia-dining-table":{"id":"antinomia-dining-table","name":"Travertine & Walnut Dining Table","price":"price_1UqGiHCHLflCsYNHoKoYfPdv","amount":299,"currency":"usd","files":[{"filename":"Travertine_and_Walnut_Dining_Table_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-Qg","size":95238341}]},
+  "lyncohome-walnut-lift-top-coffee-table":{"id":"lyncohome-walnut-lift-top-coffee-table","name":"Walnut Lift-Top Coffee Table","price":"price_1UqJ7SCHLflCsYNHsCsp97BN","amount":299,"currency":"usd","files":[{"filename":"Walnut_Lift_Top_Coffee_Table_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-QQ","size":85961437}]},
+  "corvus-oval-dining-table":{"id":"corvus-oval-dining-table","name":"Oval Porcelain Dining Table","price":"price_1UqGQdCHLflCsYNH5d81kIcC","amount":299,"currency":"usd","files":[{"filename":"Oval_Porcelain_Dining_Table_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-Qw","size":85995345}]},
+  "antique-bronze-patio-table":{"id":"antique-bronze-patio-table","name":"Antique Bronze Patio Table","price":"price_1Uq6ZUCHLflCsYNHvykteDeL","amount":299,"currency":"usd","files":[{"filename":"Antique_Bronze_Patio_Table_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-RA","size":32091891}]},
+  "spool-202-outdoor-sofa":{"id":"spool-202-outdoor-sofa","name":"Woven Two-Seat Outdoor Sofa","price":"price_1UqGkQCHLflCsYNHvWzNZs8I","amount":299,"currency":"usd","files":[{"filename":"Woven_Two_Seat_Outdoor_Sofa_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-RQ","size":37343126}]},
+  "flows-3-seater-outdoor-sofa":{"id":"flows-3-seater-outdoor-sofa","name":"Teak Three-Seat Outdoor Sofa","price":"price_1UqGQJCHLflCsYNHO3l95pYB","amount":299,"currency":"usd","files":[{"filename":"Teak_Three_Seat_Outdoor_Sofa_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-Rg","size":36456294}]},
+  "spool-201-outdoor-lounge-chair":{"id":"spool-201-outdoor-lounge-chair","name":"Woven Outdoor Lounge Chair","price":"price_1UqGHUCHLflCsYNHgSL3ogd5","amount":299,"currency":"usd","files":[{"filename":"Woven_Outdoor_Lounge_Chair_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-UQ","size":40634736}]},
+  "antique-bronze-patio-chair":{"id":"antique-bronze-patio-chair","name":"Antique Bronze Patio Chair","price":"price_1Uq6ZRCHLflCsYNHsxpHo47T","amount":299,"currency":"usd","files":[{"filename":"Antique_Bronze_Patio_Chair_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-Tw","size":19000427}]},
+  "antique-bronze-patio-dining-set": {"id":"antique-bronze-patio-dining-set","name":"Antique Bronze Patio Dining Set","price":"price_1Uq5lRCHLflCsYNHMnMUlKB8","amount":499,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-TQ","size":79922114,"filename":"Antique_Bronze_Patio_Dining_Set_DDS.zip"}]},
+  "caramel-tufted-mid-century-armchair": {"id":"caramel-tufted-mid-century-armchair","name":"Caramel Tufted Mid-Century Armchair","price":"price_1Uq4gJCHLflCsYNHdCrJ8jen","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-Ww","size":39331691,"filename":"Caramel_Tufted_Mid_Century_Armchair_DDS.zip"}]},
+  "black-quilted-executive-chair": {"id":"black-quilted-executive-chair","name":"Black Quilted Executive Chair","price":"price_1Uq40mCHLflCsYNHlIYpPBik","amount":299,"currency":"usd","files":[{"filename":"Black_Quilted_Executive_Chair_DDS.zip","file":"id:PVbe0j3d8MEAAAAAAAA-Wg","size":36657439}]},
+  "stone-gray-cloud-sectional-with-ottoman": {"id":"stone-gray-cloud-sectional-with-ottoman","name":"Stone Gray Modular Sectional with Ottoman","price":"price_1Uq3w7CHLflCsYNHpFueHU7N","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-XA","filename":"Stone_Gray_Modular_Sectional_with_Ottoman_DDS.zip","size":55336709}]},
+  "cognac-tufted-mid-century-sofa": {"id":"cognac-tufted-mid-century-sofa","name":"Cognac Tufted Mid-Century Sofa","price":"price_1Uq2UnCHLflCsYNHotSQP74L","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-YQ","filename":"Cognac_Tufted_Mid_Century_Sofa_DDS.zip","size":35507034}]},
+  "cognac-leather-rolled-arm-sofa": {"id":"cognac-leather-rolled-arm-sofa","name":"Cognac Leather Rolled-Arm Sofa","price":"price_1Upz06CHLflCsYNHIEekzqHr","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-Yg","filename":"Cognac_Leather_Rolled_Arm_Sofa_DDS.zip","size":83852005}]},
+  "dark-mahogany-bentwood-chair": {"id":"dark-mahogany-bentwood-chair","name":"Dark Mahogany Bentwood Chair","price":"price_1UpkruCHLflCsYNHC6IokkBf","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-YA","filename":"Dark_Mahogany_Bentwood_Chair_DDS.zip","size":31702281}]},
+  "cognac-leather-rolled-arm-club-chair": {"id":"cognac-leather-rolled-arm-club-chair","name":"Cognac Leather Rolled-Arm Club Chair","price":"price_1UpFz6CHLflCsYNHFFGyncd3","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-Zg","filename":"Cognac_Leather_Rolled_Arm_Club_Chair_DDS.zip","size":104648963}]},
+  "victorian-cane-back-armchair": {"id":"victorian-cane-back-armchair","name":"Victorian Cane-Back Armchair","price":"price_1Up2JbCHLflCsYNH6d8Fkh0v","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-Zw","filename":"Victorian_Cane_Back_Armchair_DDS.zip","size":68910707}]},
+  "burgundy-wingback-chair": {"id":"burgundy-wingback-chair","name":"Burgundy Rolling Wingback Chair","price":"price_1Uou2TCHLflCsYNHTglPXzXx","amount":299,"currency":"usd","files":[{"file":"id:PVbe0j3d8MEAAAAAAAA-SQ","filename":"Burgundy_Rolling_Wingback_Chair_DDS.zip","size":41130032}]},
   "amish-shaker-chair": {
   "id": "amish-shaker-chair",
   "name": "Amish Shaker Chair",
@@ -86,9 +86,9 @@ const PRODUCTS=Object.freeze({
   "currency": "usd",
   "files": [
     {
-      "file": "id:PVbe0j3d8MEAAAAAAAA9CQ",
-      "filename": "Amish_Shaker_Chair_SketchUp_Package_Customer.zip",
-      "size": 18828245
+      "file": "id:PVbe0j3d8MEAAAAAAAA-SA",
+      "filename": "Amish_Shaker_Chair_DDS.zip",
+      "size": 18828462
     }
   ]
 },
@@ -100,64 +100,64 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA79w",
-        "filename": "Stagefold_Floral_Wallpapers_01-02.zip",
-        "size": 83722811
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Vg",
+        "filename": "Floral_Archive_01-02_DDS.zip",
+        "size": 83723066
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7-A",
-        "filename": "Stagefold_Floral_Wallpapers_03-04.zip",
-        "size": 83659679
+        "file": "id:PVbe0j3d8MEAAAAAAAA-WA",
+        "filename": "Floral_Archive_03-04_DDS.zip",
+        "size": 83659934
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7-Q",
-        "filename": "Stagefold_Floral_Wallpapers_05-06.zip",
-        "size": 89012430
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Vw",
+        "filename": "Floral_Archive_05-06_DDS.zip",
+        "size": 89012685
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7-g",
-        "filename": "Stagefold_Floral_Wallpapers_07-08.zip",
-        "size": 90845740
+        "file": "id:PVbe0j3d8MEAAAAAAAA-XQ",
+        "filename": "Floral_Archive_07-08_DDS.zip",
+        "size": 90845995
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA8AQ",
-        "filename": "Stagefold_Floral_Wallpapers_09-10.zip",
-        "size": 88878999
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Xw",
+        "filename": "Floral_Archive_09-10_DDS.zip",
+        "size": 88879254
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7-w",
-        "filename": "Stagefold_Floral_Wallpapers_11-12.zip",
-        "size": 86675202
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Xg",
+        "filename": "Floral_Archive_11-12_DDS.zip",
+        "size": 86675457
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7_A",
-        "filename": "Stagefold_Floral_Wallpapers_13-14.zip",
-        "size": 86863818
+        "file": "id:PVbe0j3d8MEAAAAAAAA-ZQ",
+        "filename": "Floral_Archive_13-14_DDS.zip",
+        "size": 86864073
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7_Q",
-        "filename": "Stagefold_Floral_Wallpapers_15-16.zip",
-        "size": 85363219
+        "file": "id:PVbe0j3d8MEAAAAAAAA-ZA",
+        "filename": "Floral_Archive_15-16_DDS.zip",
+        "size": 85363474
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA8Ag",
-        "filename": "Stagefold_Floral_Wallpapers_17-18.zip",
-        "size": 91472503
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Yw",
+        "filename": "Floral_Archive_17-18_DDS.zip",
+        "size": 91472758
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7_g",
-        "filename": "Stagefold_Floral_Wallpapers_19-20.zip",
-        "size": 88237030
+        "file": "id:PVbe0j3d8MEAAAAAAAA-TA",
+        "filename": "Floral_Archive_19-20_DDS.zip",
+        "size": 88237285
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7_w",
-        "filename": "Stagefold_Floral_Wallpapers_21-22.zip",
-        "size": 89337394
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Ug",
+        "filename": "Floral_Archive_21-22_DDS.zip",
+        "size": 89337649
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA8AA",
-        "filename": "Stagefold_Floral_Wallpapers_23-24.zip",
-        "size": 89836609
+        "file": "id:PVbe0j3d8MEAAAAAAAA-UA",
+        "filename": "Floral_Archive_23-24_DDS.zip",
+        "size": 89836864
       }
     ]
   },
@@ -183,9 +183,9 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7oQ",
-        "filename": "Stagefold_London_Storefronts_V2.zip",
-        "size": 55651335
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Sw",
+        "filename": "Historic_London_Storefronts_DDS.zip",
+        "size": 55651420
       }
     ]
   },
@@ -197,9 +197,9 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7xA",
-        "filename": "Stagefold_20_Individual_Vector_Ornaments (1).zip",
-        "size": 6889074
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Sg",
+        "filename": "Gold_Acanthus_Ornaments_DDS.zip",
+        "size": 6889858
       }
     ]
   },
@@ -230,9 +230,9 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7pQ",
-        "filename": "Stagefold_Art_Deco_Railings.zip",
-        "size": 57891570
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Tg",
+        "filename": "Art_Deco_Railings_DDS.zip",
+        "size": 57891846
       }
     ]
   },
@@ -370,9 +370,9 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7jg",
-        "filename": "Stagefold_Free_Sample.zip",
-        "size": 393301
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Rw",
+        "filename": "Free_Sample_DDS.zip",
+        "size": 393709
       }
     ]
   },
@@ -389,9 +389,9 @@ const PRODUCTS=Object.freeze({
         "size": 180760100
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7pQ",
-        "filename": "Stagefold_Art_Deco_Railings.zip",
-        "size": 57891570
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Tg",
+        "filename": "Art_Deco_Railings_DDS.zip",
+        "size": 57891846
       },
       {
         "file": "id:PVbe0j3d8MEAAAAAAAA7kg",
@@ -408,9 +408,9 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7oQ",
-        "filename": "Stagefold_London_Storefronts_V2.zip",
-        "size": 55651335
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Sw",
+        "filename": "Historic_London_Storefronts_DDS.zip",
+        "size": 55651420
       },
       {
         "file": "id:PVbe0j3d8MEAAAAAAAA7ow",
@@ -432,14 +432,14 @@ const PRODUCTS=Object.freeze({
     "currency": "usd",
     "files": [
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7xA",
-        "filename": "Stagefold_20_Individual_Vector_Ornaments (1).zip",
-        "size": 6889074
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Sg",
+        "filename": "Gold_Acanthus_Ornaments_DDS.zip",
+        "size": 6889858
       },
       {
-        "file": "id:PVbe0j3d8MEAAAAAAAA7pQ",
-        "filename": "Stagefold_Art_Deco_Railings.zip",
-        "size": 57891570
+        "file": "id:PVbe0j3d8MEAAAAAAAA-Tg",
+        "filename": "Art_Deco_Railings_DDS.zip",
+        "size": 57891846
       },
       {
         "file": "id:PVbe0j3d8MEAAAAAAAA7xg",
@@ -802,6 +802,7 @@ const analyticsNotice='<p style="font:12px/1.5 Arial,sans-serif;text-align:cente
 /* Customer-facing aliases never replace the original Dropbox filenames, IDs or byte sizes. */
 function customerFilename(file){
  const name=String(file.filename);
+ if(name.endsWith('_DDS.zip'))return 'Digital_Design_Supply_'+name.slice(0,-8)+'.zip';
  return /^Stagefold_/i.test(name)?name.replace(/^Stagefold_/i,'Digital_Design_Supply_'):'Digital_Design_Supply_'+name.replace(/\s+/g,'_');
 }
 /* The public brand panels are composed from the original catalog art with typography
@@ -1911,6 +1912,14 @@ const chairs=[SPOOL201,PATIO_CHAIR,CARAMEL_LISTING,EXECUTIVE_LISTING,BENTWOOD_LI
 const sofas=[SPOOL202,FLOWS,SECTIONAL_LISTING,TUFTED_LISTING,SOFA_LISTING];
 assert(testHomeHtml.includes(independentNotice));
 assert.equal(localCards.size,30);
+for(const listing of storefrontCatalog.filter(p=>p.active)){
+ for(const file of PRODUCTS[listing.id].files){
+  if(file.filename.endsWith('_DDS.zip')){
+   assert(customerFilename(file).startsWith('Digital_Design_Supply_'));
+   assert(!/stagefold|spool_20|carver_round|antinomia|lyncohome|corvus|sunmory|flows_3|gray_cloud/i.test(customerFilename(file)));
+  }
+ }
+}
 assert(productSpecs(SPOOL201).includes('For sourcing only.'));
 const tables=[ANTINOMIA,LYNCOHOME,CORVUS,PATIO_TABLE,CARVER_NERO,CARVER_TEAK];
 const catalogFixture=[...chairs,...sofas,...tables,FLORAL_ARCHIVE_LISTING];
@@ -1979,7 +1988,7 @@ assert.equal(checkoutForm(browser,itemsFor([BENTWOOD_LISTING.id])).get('line_ite
 const bentwoodSession={...s,amount_total:299,metadata:{...s.metadata,items:BENTWOOD_LISTING.id},payment_intent:{...s.payment_intent,amount_received:299}};
 assert(paid(bentwoodSession,{has_more:false,data:[{price:{id:PRODUCTS[BENTWOOD_LISTING.id].price},quantity:1,amount_total:299}]},browser));
 assert.equal(shopCollection(PATIO_CHAIR),'chairs');
-assert(testHomeHtml.includes("p?.id==='"+FLOWS.id+"'?"+JSON.stringify(FLOWS.image)));assert.equal(shopCollection(SPOOL202),'sofas');assert.equal(productRoom(SPOOL202),'Outdoor');assert.equal(total(itemsFor([SPOOL202.id])),299);assert.equal(checkoutForm(browser,itemsFor([SPOOL202.id])).get('line_items[0][price]'),PRODUCTS[SPOOL202.id].price);assert(testHomeHtml.includes(SPOOL202.name));assert(!testHomeHtml.includes(PRODUCTS[SPOOL202.id].files[0].file));assert.equal(shopCollection(FLOWS),'sofas');assert.equal(productRoom(FLOWS),'Outdoor');assert.equal(total(itemsFor([FLOWS.id])),299);assert.equal(checkoutForm(browser,itemsFor([FLOWS.id])).get('line_items[0][price]'),PRODUCTS[FLOWS.id].price);assert.equal(PRODUCTS[FLOWS.id].files[0].size,36455827);assert(testHomeHtml.includes(FLOWS.name));assert(!testHomeHtml.includes(PRODUCTS[FLOWS.id].files[0].file));
+assert(testHomeHtml.includes("p?.id==='"+FLOWS.id+"'?"+JSON.stringify(FLOWS.image)));assert.equal(shopCollection(SPOOL202),'sofas');assert.equal(productRoom(SPOOL202),'Outdoor');assert.equal(total(itemsFor([SPOOL202.id])),299);assert.equal(checkoutForm(browser,itemsFor([SPOOL202.id])).get('line_items[0][price]'),PRODUCTS[SPOOL202.id].price);assert(testHomeHtml.includes(SPOOL202.name));assert(!testHomeHtml.includes(PRODUCTS[SPOOL202.id].files[0].file));assert.equal(shopCollection(FLOWS),'sofas');assert.equal(productRoom(FLOWS),'Outdoor');assert.equal(total(itemsFor([FLOWS.id])),299);assert.equal(checkoutForm(browser,itemsFor([FLOWS.id])).get('line_items[0][price]'),PRODUCTS[FLOWS.id].price);assert.equal(PRODUCTS[FLOWS.id].files[0].size,36456294);assert(testHomeHtml.includes(FLOWS.name));assert(!testHomeHtml.includes(PRODUCTS[FLOWS.id].files[0].file));
 assert.equal(productRoom(PATIO_CHAIR),'Outdoor');
 assert.equal(productRoom(ANTINOMIA),'Dining');assert.equal(total(itemsFor([ANTINOMIA.id])),299);assert.equal(checkoutForm(browser,itemsFor([ANTINOMIA.id])).get('line_items[0][price]'),PRODUCTS[ANTINOMIA.id].price);assert(testHomeHtml.includes(ANTINOMIA.name));assert(!testHomeHtml.includes(PRODUCTS[ANTINOMIA.id].files[0].file));
 assert.equal(productRoom(LYNCOHOME),'Living Room');assert.equal(shopCollection(LYNCOHOME),'tables');assert.equal(total(itemsFor([LYNCOHOME.id])),299);assert.equal(checkoutForm(browser,itemsFor([LYNCOHOME.id])).get('line_items[0][price]'),PRODUCTS[LYNCOHOME.id].price);assert(productSpecs(LYNCOHOME).includes('https://www.amazon.com/dp/B0FPQ864QH'));assert(testTablesHtml.includes(LYNCOHOME.name));
@@ -1987,7 +1996,7 @@ assert.equal(productRoom(CORVUS),'Outdoor');
 assert.equal(total(itemsFor([CORVUS.id])),299);
 assert.equal(checkoutForm(browser,itemsFor([CORVUS.id])).get('line_items[0][price]'),PRODUCTS[CORVUS.id].price);
 assert(testHomeHtml.includes(CORVUS.name));
-assert.equal(PRODUCTS[CORVUS.id].files[0].size,85994609);
+assert.equal(PRODUCTS[CORVUS.id].files[0].size,85995345);
 assert(seoSitemap().includes(storeDomain+'/tables</loc>'));assert.equal(shopCollection(PATIO_TABLE),'tables');
 assert.equal(shopCollection(SPOOL_SET),'');assert.equal(total(itemsFor([SPOOL_SET.id])),499);assert(validCart({ids:[SPOOL_SET.id],requestId:crypto.randomUUID()}));assert.deepEqual(uniqueFiles(itemsFor([SPOOL_SET.id])),uniqueFiles(itemsFor(SPOOL_SET.members)));assert.equal(checkoutForm(browser,itemsFor([SPOOL_SET.id])).get('line_items[0][price]'),PRODUCTS[SPOOL_SET.id].price);assert(testHomeHtml.includes(SPOOL_SET.name));assert(testHomeHtml.includes('alt="Woven Outdoor Lounge Set"'));for(const f of PRODUCTS[SPOOL_SET.id].files)assert(!testHomeHtml.includes(f.file));
 assert.equal(shopCollection(PATIO_LISTING),'');
@@ -2132,7 +2141,7 @@ assert.equal(productRoom(SPOOL201),'Outdoor');
 assert.equal(total(itemsFor([SPOOL201.id])),299);
 assert.equal(checkoutForm(browser,itemsFor([SPOOL201.id])).get('line_items[0][price]'),PRODUCTS[SPOOL201.id].price);
 assert(testHomeHtml.includes(SPOOL201.name));
-assert.equal(PRODUCTS[SPOOL201.id].files[0].size,40634232);
+assert.equal(PRODUCTS[SPOOL201.id].files[0].size,40634736);
 assert(!testHomeHtml.includes(PRODUCTS[SPOOL201.id].files[0].file));
 assert.equal((await fetch(base+'/products/geometric-half-moon-bookcase-set')).status,200);assert(productSpecs(HALF_MOON).includes('https://www.amazon.com/dp/B0C9JBP1F3'));assert.equal(total(itemsFor([HALF_MOON.id])),299);assert.equal(checkoutForm(browser,itemsFor([HALF_MOON.id])).get('line_items[0][price]'),PRODUCTS[HALF_MOON.id].price);
 assert.equal((await fetch(base+'/products/sunmory-tree-bookcase')).status,200);assert(productSpecs(SUNMORY).includes('https://www.amazon.com/dp/B0C88XTSMM'));assert.equal(total(itemsFor([SUNMORY.id])),299);
