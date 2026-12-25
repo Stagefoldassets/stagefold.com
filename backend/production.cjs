@@ -580,7 +580,7 @@ function webhookValid(raw,header,secret,now=Math.floor(Date.now()/1000)){
 }
 async function rawBody(req,max=262144){let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>max)throw Error('Body too large');chunks.push(chunk)}return Buffer.concat(chunks)}
 
-function checkoutForm(browser,items,returnOrigin=origin){const f=new URLSearchParams({mode:'payment',success_url:returnOrigin+'/checkout/return?session_id={CHECKOUT_SESSION_ID}',cancel_url:returnOrigin+'/', 'metadata[store]':'stagefold-production-v2','metadata[browser]':hash(browser),'metadata[items]':items.map(p=>p.id).join(','),'allowed_payment_method_types[0]':'card','automatic_tax[enabled]':'false','adaptive_pricing[enabled]':'false'});items.forEach((p,i)=>{f.set('line_items['+i+'][price]',p.price);f.set('line_items['+i+'][quantity]','1')});return f}
+function checkoutForm(browser,items,returnOrigin=origin){const f=new URLSearchParams({mode:'payment','branding_settings[display_name]':'Digital Design Supply',success_url:returnOrigin+'/checkout/return?session_id={CHECKOUT_SESSION_ID}',cancel_url:returnOrigin+'/', 'metadata[store]':'stagefold-production-v2','metadata[browser]':hash(browser),'metadata[items]':items.map(p=>p.id).join(','),'allowed_payment_method_types[0]':'card','automatic_tax[enabled]':'false','adaptive_pricing[enabled]':'false'});items.forEach((p,i)=>{f.set('line_items['+i+'][price]',p.price);f.set('line_items['+i+'][quantity]','1')});return f}
 async function openFile(f,token){const r=await upstream('Dropbox download','https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+token,'Dropbox-API-Arg':JSON.stringify({path:f.file})},timeoutMs:300000});if(!r.ok||!r.body)throw Error('Dropbox download failed HTTP '+r.status);const meta=JSON.parse(r.headers.get('dropbox-api-result')||'{}');if(meta.id!==f.file||meta.size!==f.size||meta.name!==f.filename){await r.body.cancel();throw Error('Wrong delivery file')}return r.body}
 async function readBody(req){let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>8192)throw Error('Too large');chunks.push(c)}return JSON.parse(Buffer.concat(chunks).toString())}
 const rate=new Map();function allowed(ip){const now=Date.now();for(const [k,v] of rate)if(v.until<now)rate.delete(k);const v=rate.get(ip)||{n:0,until:now+60000};v.n++;rate.set(ip,v);return v.n<=15}
@@ -1730,6 +1730,7 @@ for(const current of [storeDomain,previousStore]){
  assert(!sameStoreOrigin({...req,headers:{...req.headers,origin:'https://example.org'}},storeDomain));
  assert(!sameStoreOrigin({...req,headers:{...req.headers,host:'example.org'}},storeDomain));
  const cart=checkoutForm('test',itemsFor([BENTWOOD_LISTING.id]),current);
+ assert.equal(cart.get('branding_settings[display_name]'),'Digital Design Supply');
  assert.equal(cart.get('success_url'),current+'/checkout/return?session_id={CHECKOUT_SESSION_ID}');
  assert.equal(cart.get('cancel_url'),current+'/');
  const visit=new URL(current+'/chairs?product=test');
