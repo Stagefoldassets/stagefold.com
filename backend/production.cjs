@@ -524,7 +524,7 @@ const enabled=()=>configured()&&process.env.CHECKOUT_ENABLED==='true';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 function json(res,status,value){res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
 const brandCss=":root{--ink:#17211e;--teal:#153b35;--paper:#f7f7f2;--gold:#d8ed79;--line:#d9dfd7;--muted:#65716a}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Arial,sans-serif}a{color:var(--teal)}.topline{background:var(--ink);color:white;text-align:center;padding:7px 12px;font-size:11px;font-weight:650}header{border-bottom:1px solid var(--line);padding:18px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{display:block;min-width:0}.brand img{display:block;width:231px;max-width:100%;height:auto}.nav{color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap;text-decoration:none;background:#e9ede5;padding:8px 12px;border-radius:6px}main{max-width:850px;margin:34px auto;padding:0 18px}.panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:clamp(22px,5vw,42px);box-shadow:0 12px 36px #101b1510}h1{font-size:clamp(30px,5vw,47px);line-height:1.08;font-weight:760;letter-spacing:-.05em;margin:8px 0 16px}h2{font-size:24px;font-weight:750;letter-spacing:-.04em;color:var(--ink)}p{margin:12px 0 20px}.eyebrow{font-size:11px;font-weight:720;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}.btn{display:inline-block;background:var(--ink);color:#fff;padding:12px 17px;text-decoration:none;border:0;border-radius:7px;font:inherit;font-weight:700;cursor:pointer}.btn:hover{background:var(--teal)}.files{list-style:none;padding:0;margin:18px 0}.files li{border-top:1px solid var(--line);padding:15px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}.files small{display:block;color:var(--muted)}.muted{color:var(--muted);font-size:13px}.recovery{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}a:focus-visible,button:focus-visible{outline:3px solid #739b37;outline-offset:3px}@media(max-width:450px){header{gap:10px;padding-block:14px}.nav{font-size:12px;padding:8px}.panel{padding:20px}.files li .btn{width:100%;text-align:center}}";
-function page(res,status,body,title='Orders &amp; Downloads'){res.writeHead(status,{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"});res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/dds-mark.svg"><title>Digital Design Supply | '+title+'</title><style>'+brandCss+'</style><body><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/">Back to shop</a></header><main><section class="panel">'+body+'</section></main><footer>Digital Design Supply · Secure digital delivery</footer>'+ (status===200&&title!=='Visitor feedback'?analyticsNotice+'<script src="/analytics-page.js" defer></script>':'')+'</body></html>')}
+function page(res,status,body,title='Orders &amp; Downloads'){res.writeHead(status,{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"});res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/dds-mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><title>Digital Design Supply | '+title+'</title><style>'+brandCss+'</style><body><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/">Back to shop</a></header><main><section class="panel">'+body+'</section></main><footer>Digital Design Supply · Secure digital delivery</footer>'+ (status===200&&title!=='Visitor feedback'?analyticsNotice+'<script src="/analytics-page.js" defer></script>':'')+'</body></html>')}
 // Retry only transient upstream failures; never retry a rejected authorization or changed file.
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function upstream(label,url,options,retry=true){
@@ -1348,7 +1348,7 @@ const collectionStyle=`<style>
 </style>`;
 
 // Use the same published catalog for cards, direct links and social previews.
-const template=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const template=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace('<link rel="icon" type="image/svg+xml" href="/dds-mark.svg">','<link rel="icon" type="image/svg+xml" href="/dds-mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
 const seedStart=template.indexOf('const SEED=')+'const SEED='.length;
 const seedEnd=template.indexOf('; const live=',seedStart);
 const hiddenIds=new Set(['marble','frame','crest','floral','wallpaper-bundle','textures','deco-wallpaper','deco-bundle','lamps','victorian-bundle','deco','georgian','ornament','victorian']);
@@ -1413,7 +1413,7 @@ function seoCards(items){
 }
 function seoPage(title,desc,route,body,structured,image=''){
  const head=seoHead(title,desc,storeDomain+route,image,seoJson(structured));
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/dds-mark.svg">'+head+'<style>'+brandCss+'</style>'+specStyle+seoStyles+'</head><body class="seo-page"><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/#shop">Shop collections</a></header><main>'+body+'</main><footer>Digital Design Supply · Digital downloads, not physical products</footer>'+analyticsNotice+'<script src="/analytics-page.js" defer></script></body></html>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/dds-mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'+head+'<style>'+brandCss+'</style>'+specStyle+seoStyles+'</head><body class="seo-page"><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/#shop">Shop collections</a></header><main>'+body+'</main><footer>Digital Design Supply · Digital downloads, not physical products</footer>'+analyticsNotice+'<script src="/analytics-page.js" defer></script></body></html>';
 }
 function seoCategoryPage(group){
  const items=publicListings.filter(group.filter);
@@ -1493,6 +1493,7 @@ function storefront(collection='',productId=null){
 const brandAssets=new Map(['dds-logo.svg','dds-logo-reverse.svg','dds-mark.svg'].map(file=>
  ['/'+file,fs.readFileSync(path.join(__dirname,'..',file))]
 ));
+const appleTouchIcon=fs.readFileSync(path.join(__dirname,'..','apple-touch-icon.png'));
 function makeServer(deps={}){const call=deps.stripe||stripe,storage=deps.checkFiles||checkFiles,download=deps.openFile||openFile,isEnabled=deps.enabled||enabled,isConfigured=deps.configured||configured;
 const previewCache=createPublicPreviewCache(storage,download);
 const server=http.createServer(async(req,res)=>{let stage='request';try{const u=new URL(req.url,'http://localhost'),browser=cookie(req);
@@ -1513,6 +1514,10 @@ if(['GET','HEAD'].includes(req.method)){
   res.writeHead(200,h);return res.end(req.method==='HEAD'?undefined:group?seoCategoryPage(group):seoProductPage(product,isEnabled()));
  }
 }
+if(['GET','HEAD'].includes(req.method)&&u.pathname==='/apple-touch-icon.png'){
+  res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/png','Content-Length':appleTouchIcon.length});
+  return res.end(req.method==='HEAD'?undefined:appleTouchIcon);
+ }
 if(req.method==='GET'&&brandAssets.has(u.pathname)){
  res.writeHead(200,{...headers,'Cache-Control':'public, max-age=3600','Content-Type':'image/svg+xml; charset=utf-8','Content-Security-Policy':"default-src 'none'; sandbox"});
  return res.end(brandAssets.get(u.pathname));
@@ -1922,11 +1927,14 @@ assert.equal((await fetch(base+'/social/marble.jpg')).status,404);
 const floral=await fetch(base+'/preview/branded/floral-archive.svg');
 assert.equal(floral.status,200);
 assert((await floral.text()).includes('data:image/jpeg;base64,FhYW'));
-for(const name of brandAssets.keys()){
+const touch=await fetch(base+'/apple-touch-icon.png');assert.equal(touch.status,200);assert.equal(touch.headers.get('content-type'),'image/png');
+ const touchBytes=Buffer.from(await touch.arrayBuffer());assert.equal(touchBytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(touchBytes.readUInt32BE(16),180);assert.equal(touchBytes.readUInt32BE(20),180);
+ const touchHead=await fetch(base+'/apple-touch-icon.png',{method:'HEAD'});assert.equal(touchHead.status,200);assert.equal(Number(touchHead.headers.get('content-length')),touchBytes.length);
+ for(const name of brandAssets.keys()){
  const r=await fetch(base+name);assert.equal(r.status,200);assert(r.headers.get('content-type').startsWith('image/svg+xml'));assert((await r.text()).includes('<title>Digital Design Supply</title>'));
 }
 for(const page of [testChairsHtml,testSofasHtml,testHomeHtml,await (await fetch(base+'/feedback')).text(),await (await fetch(base+'/recover')).text()]){
- assert(page.includes('src="/dds-logo.svg"'));assert(page.includes('href="/dds-mark.svg"'));assert(!/Studio Supply|>SS<|STUDIO SUPPLY/.test(page));
+ assert(page.includes('src="/dds-logo.svg"'));assert(page.includes('href="/dds-mark.svg"'));assert(page.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'));assert(!/Studio Supply|>SS<|STUDIO SUPPLY/.test(page));
 }
 for (const chair of chairs.filter(p=>Object.hasOwn(BRANDED_PREVIEW,p.id))){
  const r=await fetch(base+'/preview/branded/'+chair.id+'.svg');assert.equal(r.status,200);
