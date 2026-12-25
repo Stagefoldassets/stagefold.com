@@ -524,7 +524,7 @@ const enabled=()=>configured()&&process.env.CHECKOUT_ENABLED==='true';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 function json(res,status,value){res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
 const brandCss=":root{--ink:#17211e;--teal:#153b35;--paper:#f7f7f2;--gold:#d8ed79;--line:#d9dfd7;--muted:#65716a}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Arial,sans-serif}a{color:var(--teal)}.topline{background:var(--ink);color:white;text-align:center;padding:7px 12px;font-size:11px;font-weight:650}header{border-bottom:1px solid var(--line);padding:18px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{display:block;min-width:0}.brand img{display:block;width:231px;max-width:100%;height:auto}.nav{color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap;text-decoration:none;background:#e9ede5;padding:8px 12px;border-radius:6px}main{max-width:850px;margin:34px auto;padding:0 18px}.panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:clamp(22px,5vw,42px);box-shadow:0 12px 36px #101b1510}h1{font-size:clamp(30px,5vw,47px);line-height:1.08;font-weight:760;letter-spacing:-.05em;margin:8px 0 16px}h2{font-size:24px;font-weight:750;letter-spacing:-.04em;color:var(--ink)}p{margin:12px 0 20px}.eyebrow{font-size:11px;font-weight:720;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}.btn{display:inline-block;background:var(--ink);color:#fff;padding:12px 17px;text-decoration:none;border:0;border-radius:7px;font:inherit;font-weight:700;cursor:pointer}.btn:hover{background:var(--teal)}.files{list-style:none;padding:0;margin:18px 0}.files li{border-top:1px solid var(--line);padding:15px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}.files small{display:block;color:var(--muted)}.muted{color:var(--muted);font-size:13px}.recovery{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}a:focus-visible,button:focus-visible{outline:3px solid #739b37;outline-offset:3px}@media(max-width:450px){header{gap:10px;padding-block:14px}.nav{font-size:12px;padding:8px}.panel{padding:20px}.files li .btn{width:100%;text-align:center}}";
-function page(res,status,body,title='Orders &amp; Downloads'){res.writeHead(status,{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"});res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/dds-mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><title>Digital Design Supply | '+title+'</title><style>'+brandCss+'</style><body><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/">Back to shop</a></header><main><section class="panel">'+body+'</section></main><footer>Digital Design Supply · Secure digital delivery</footer>'+ (status===200&&title!=='Visitor feedback'?analyticsNotice+'<script src="/analytics-page.js" defer></script>':'')+'</body></html>')}
+function page(res,status,body,title='Orders &amp; Downloads'){res.writeHead(status,{...headers,'Content-Type':'text/html; charset=utf-8',...(title==='Visitor feedback'?{'Referrer-Policy':'same-origin'}:{}),'Content-Security-Policy':"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"});res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/dds-mark.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><title>Digital Design Supply | '+title+'</title><style>'+brandCss+'</style><body><div class="topline">Digital design assets created by designers, for designers.</div><header><a class="brand" href="/" aria-label="Digital Design Supply home"><img src="/dds-logo.svg" width="588" height="112" alt="Digital Design Supply"></a><a class="nav" href="/">Back to shop</a></header><main><section class="panel">'+body+'</section></main><footer>Digital Design Supply · Secure digital delivery</footer>'+ (status===200&&title!=='Visitor feedback'?analyticsNotice+'<script src="/analytics-page.js" defer></script>':'')+'</body></html>')}
 // Retry only transient upstream failures; never retry a rejected authorization or changed file.
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function upstream(label,url,options,retry=true){
@@ -958,7 +958,25 @@ function privateFeedback(answers,details){
  const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
  return Buffer.concat([wrapped,iv,cipher.update(JSON.stringify(record),'utf8'),cipher.final(),cipher.getAuthTag()]).toString('base64');
 }
-function survey(res,status=200,msg='',values={}){
+// Survey-only CSRF protection supports browsers that omit or null the Origin header.
+const surveySecret=crypto.randomBytes(32);
+function surveyHost(req,publicOrigin=origin){
+ const host='https://'+String(req.headers.host||'');
+ return publicOrigin===storeDomain?(host===storeDomain||host===previousStore):Boolean(publicOrigin&&host===publicOrigin);
+}
+function surveyCookie(req){return (req.headers.cookie||'').match(/(?:^|;\s*)sf_survey=([a-f0-9]{64})(?:;|$)/)?.[1]}
+function surveyToken(nonce,host){return crypto.createHmac('sha256',surveySecret).update('feedback:'+host+':'+nonce).digest('hex')}
+function surveyAuthorized(req,form,publicOrigin=origin){
+ if(!surveyHost(req,publicOrigin)||req.headers['sec-fetch-site']==='cross-site')return false;
+ const from=req.headers.origin;
+ if(from&&from!=='null'&&!sameStoreOrigin(req,publicOrigin))return false;
+ const nonce=surveyCookie(req),token=form.get('_survey_token')||'';
+ return Boolean(nonce&&/^[a-f0-9]{64}$/.test(token)&&crypto.timingSafeEqual(Buffer.from(token,'hex'),Buffer.from(surveyToken(nonce,req.headers.host),'hex')));
+}
+function survey(req,res,status=200,msg='',values={}){
+ const nonce=surveyCookie(req)||crypto.randomBytes(32).toString('hex');
+ res.setHeader('Set-Cookie','sf_survey='+nonce+'; Path=/feedback; HttpOnly; Secure; SameSite=Lax; Max-Age=86400');
+ const csrf=surveyToken(nonce,req.headers.host);
  const optional=optionalFields.map(([key,label,type,auto,max])=>`<label>${label}<input type="${type}" name="${key}" maxlength="${max}" autocomplete="${auto}" value="${encodeFeedback(values[key]||'').replaceAll('"','&quot;')}"></label>`).join('');
  const fields=questions.map(([key,label,hint])=>`<label>${label}<textarea name="${key}" rows="2" maxlength="350" placeholder="${hint}">${encodeFeedback(values[key]||'')}</textarea></label>`).join('');
  page(res,status,`<style>label{display:block;font-weight:680;margin:20px 0}fieldset{min-width:0;margin:30px 0 22px;padding:0 18px 6px;background:#f7f8f3;border:1px solid var(--line);border-radius:12px}legend{font-weight:750;font-size:20px;line-height:1.2}textarea,input:not([hidden]){display:block;width:100%;resize:vertical;font:400 16px/1.45 system-ui;border:1px solid #8d9994;border-radius:8px;margin-top:6px;padding:12px;color:var(--ink)}textarea:focus,input:focus{outline:3px solid #739b37}textarea::placeholder{color:#646c68}.btn{cursor:pointer}</style>
@@ -966,25 +984,26 @@ function survey(res,status=200,msg='',values={}){
  <p>Answer any one question or all five. We use your suggestions to improve the shop and choose what to make next.</p>
  <p style="font-size:14px">We send your response, including any optional details, directly to the shop owner by email through a private server log. We may summarize feedback in internal reports.</p>
  ${msg?'<p role="alert" style="color:#993322;font-weight:bold">'+msg+'</p>':''}
- <form method="post" action="/feedback" autocomplete="off"><input hidden name="website" tabindex="-1">${fields}<fieldset><legend>More details (optional)</legend><p>Want us to follow up? Leave your email or phone number. You can also share a reference link or tell us which order you’re writing about.</p><p style="font-size:14px">These details are encrypted and kept out of our reports. For order questions, a reference number is enough. Never enter payment details or passwords.</p>${optional}</fieldset><button class="btn" type="submit">Send feedback</button></form>`, 'Visitor feedback');
+ <form method="post" action="/feedback" autocomplete="off"><input type="hidden" name="_survey_token" value="${csrf}"><input hidden name="website" tabindex="-1">${fields}<fieldset><legend>More details (optional)</legend><p>Want us to follow up? Leave your email or phone number. You can also share a reference link or tell us which order you’re writing about.</p><p style="font-size:14px">These details are encrypted and kept out of our reports. For order questions, a reference number is enough. Never enter payment details or passwords.</p>${optional}</fieldset><button class="btn" type="submit">Send feedback</button></form>`, 'Visitor feedback');
 }
 const feedbackLimits=new Map();
 async function submitSurvey(req,res){
- if(!origin||!sameStoreOrigin(req)||req.headers['content-type']?.split(';')[0]!=='application/x-www-form-urlencoded')return survey(res,403,'Open the survey from the shop and try again.');
+ if(!surveyHost(req)||req.headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/x-www-form-urlencoded')return survey(req,res,403,'Open the survey from the shop and try again.');
  let form;
- try{form=new URLSearchParams((await rawBody(req,36000)).toString())}catch{return survey(res,400,'Please shorten your answers.')}
+ try{form=new URLSearchParams((await rawBody(req,36000)).toString())}catch{return survey(req,res,400,'Please shorten your answers.')}
  const answers=Object.fromEntries(questions.map(([key])=>[key,(form.get(key)||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').trim()]));
  const details=Object.fromEntries(optionalFields.map(([key])=>[key,(form.get(key)||'').replace(/[\x00-\x1f\x7f]+/g,' ').trim()]));
  const values={...answers,...details},lines=Object.values(answers);
- if(form.get('website')||!lines.some(Boolean))return survey(res,422,'Please answer at least one question.',values);
- if(lines.some(s=>s.length>350)||optionalFields.some(([key,,,,max])=>details[key].length>max))return survey(res,422,'Please shorten your response to fit the field limits.',values);
- if(details.email&&!/^[^\s@]+@[^\s@]+$/.test(details.email))return survey(res,422,'Please check the email address or leave it blank.',values);
+ if(!surveyAuthorized(req,form))return survey(req,res,403,'Your survey session expired or could not be verified. Your answers are preserved; please press Send feedback again.',values);
+ if(form.get('website')||!lines.some(Boolean))return survey(req,res,422,'Please answer at least one question.',values);
+ if(lines.some(s=>s.length>350)||optionalFields.some(([key,,,,max])=>details[key].length>max))return survey(req,res,422,'Please shorten your response to fit the field limits.',values);
+ if(details.email&&!/^[^\s@]+@[^\s@]+$/.test(details.email))return survey(req,res,422,'Please check the email address or leave it blank.',values);
  const summary=Object.fromEntries(Object.entries(answers).map(([k,v])=>[k,/@|https?:|www\.|(?:\d[\s().-]*){7}|\b(?:\d{1,3}\.){3}\d{1,3}\b|cs_(?:test|live)_|\border\s*(?:#|number|id|no\.)/i.test(v)?'[private answer]':v]));
  const now=Date.now(),ip=req.headers['cf-connecting-ip']||String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim();
  for(const [k,until] of feedbackLimits)if(until<=now)feedbackLimits.delete(k);
  const bucket=hash('survey:'+ip),duplicate=hash(bucket+JSON.stringify(values));
  if(!feedbackLimits.has(duplicate)){
-  if(feedbackLimits.has(bucket)||feedbackLimits.size>4000)return survey(res,429,'Please wait a minute and try again.',values);
+  if(feedbackLimits.has(bucket)||feedbackLimits.size>4000)return survey(req,res,429,'Please wait a minute and try again.',values);
   feedbackLimits.set(bucket,now+60000);feedbackLimits.set(duplicate,now+600000);
   // Each accepted submission has a single encrypted record for owner email delivery.
   console.log('SF_PRIVATE '+privateFeedback(answers,details));
@@ -1557,7 +1576,7 @@ if(['GET','HEAD'].includes(req.method)&&[...Object.keys(SOFA_ART),'/preview/amis
 if(req.method==='POST'&&u.pathname==='/api/analytics')return receiveAnalytics(req,res);
 if(req.method==='GET'&&u.pathname==='/analytics-page.js'){res.writeHead(200,{...headers,'Content-Type':'application/javascript; charset=utf-8'});return res.end(analyticsScript())}
 if(req.method==='GET'&&u.pathname==='/healthz')return json(res,200,{status:'ok',mode:'production',configurationPresent:isConfigured(),checkoutEnabled:isEnabled(),analyticsAttributionVersion:2});
-if(req.method==='GET'&&u.pathname==='/feedback')return survey(res);
+if(req.method==='GET'&&u.pathname==='/feedback')return survey(req,res);
 if(req.method==='POST'&&u.pathname==='/feedback')return await submitSurvey(req,res);
 if(req.method==='GET'&&u.pathname==='/feedback/thanks')return page(res,200,'<h1>Thanks for your feedback.</h1><p>Your suggestions help us decide what to add and improve.</p><a class="btn" href="/#shop">Continue browsing</a>','Visitor feedback');
 if(['GET','HEAD'].includes(req.method)&&['/','/chairs','/chairs/','/sofas','/sofas/','/tables','/tables/'].includes(u.pathname)){
@@ -1620,6 +1639,20 @@ return json(res,404,{error:'Not found.'})
  return server;
 }
 async function selfTest(){const assert=require('node:assert/strict');
+{
+ const nonce='a'.repeat(64),host=new URL(storeDomain).host;
+ const req={headers:{host,cookie:'sf_survey='+nonce}};
+ const form=new URLSearchParams({_survey_token:surveyToken(nonce,host)});
+ assert(surveyAuthorized(req,form,storeDomain));
+ assert(surveyAuthorized({headers:{...req.headers,origin:'null'}},form,storeDomain));
+ assert(surveyAuthorized({headers:{...req.headers,origin:storeDomain}},form,storeDomain));
+ assert(!surveyAuthorized({headers:{...req.headers,origin:'https://example.org'}},form,storeDomain));
+ assert(!surveyAuthorized({headers:{...req.headers,'sec-fetch-site':'cross-site'}},form,storeDomain));
+ assert(!surveyAuthorized({headers:{host}},form,storeDomain));
+ assert(!surveyAuthorized(req,new URLSearchParams(),storeDomain));
+ assert(!surveyAuthorized({headers:{...req.headers,host:'example.org'}},form,storeDomain));
+ console.log('Survey CSRF tests passed: privacy-restricted origins accepted only with valid cookie-bound token');
+}
  // Cold-request coalescing, one retry, byte integrity, stale fallback, recovery and expiry.
  {
   let t=1000,reads=0,mode='transient';const events=[];
